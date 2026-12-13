@@ -1,0 +1,538 @@
+{
+  "total": 9,
+  "results": [
+    {
+      "tic": 29779873,
+      "sector": 1,
+      "orientation": -1,
+      "usable": 18096,
+      "eligible": 4056,
+      "windows": [
+        {
+          "index": 2034,
+          "day": 2.8666538769707586,
+          "peak_percent": 13.001810316088157,
+          "pairs": 12,
+          "fast_gain": 61.535362243652344,
+          "slow_gain": 273.6718444824219
+        },
+        {
+          "index": 5513,
+          "day": 8.78886993824517,
+          "peak_percent": 8.69727763766126,
+          "pairs": 11,
+          "fast_gain": 12.37618637084961,
+          "slow_gain": 157.310302734375
+        },
+        {
+          "index": 156,
+          "day": 0.2166653436293018,
+          "peak_percent": 11.996422903674242,
+          "pairs": 12,
+          "fast_gain": 46.119014739990234,
+          "slow_gain": 152.38121032714844
+        },
+        {
+          "index": 13966,
+          "day": 21.951381353940633,
+          "peak_percent": 6.821769595158345,
+          "pairs": 11,
+          "fast_gain": 7.957432746887207,
+          "slow_gain": 60.361732482910156
+        },
+        {
+          "index": 8750,
+          "day": 13.33748504294158,
+          "peak_percent": 7.541780997972891,
+          "pairs": 12,
+          "fast_gain": 15.4104585647583,
+          "slow_gain": 57.53245162963867
+        }
+      ],
+      "fast": 0,
+      "slow": 5,
+      "difference": -557.8590869903564,
+      "weighted": -1,
+      "majority": -1,
+      "shuffled": {
+        "total": 64,
+        "weighted": 34,
+        "majority": 35
+      }
+    },
+    {
+      "tic": 31740375,
+      "sector": 1,
+      "orientation": 1,
+      "usable": 18096,
+      "eligible": 3851,
+      "windows": [
+        {
+          "index": 4248,
+          "day": 6.098714951406691,
+          "peak_percent": 6.682287699097933,
+          "pairs": 12,
+          "fast_gain": 86.25517272949219,
+          "slow_gain": 2.5972342491149902
+        },
+        {
+          "index": 7741,
+          "day": 11.126555234117404,
+          "peak_percent": 4.139815104226585,
+          "pairs": 12,
+          "fast_gain": 39.68582534790039,
+          "slow_gain": 1.3406262397766113
+        },
+        {
+          "index": 6682,
+          "day": 9.590429153739478,
+          "peak_percent": 1.7101234145455058,
+          "pairs": 11,
+          "fast_gain": 1.0966297388076782,
+          "slow_gain": 5.528453826904297
+        },
+        {
+          "index": 9677,
+          "day": 15.00020687614824,
+          "peak_percent": 0.8897946500294296,
+          "pairs": 12,
+          "fast_gain": 4.097994804382324,
+          "slow_gain": 0.7704051733016968
+        },
+        {
+          "index": 17797,
+          "day": 27.46697465729676,
+          "peak_percent": 2.0760236854306724,
+          "pairs": 12,
+          "fast_gain": 3.6202704906463623,
+          "slow_gain": 0.3417196273803711
+        }
+      ],
+      "fast": 4,
+      "slow": 1,
+      "difference": 124.17745399475098,
+      "weighted": 1,
+      "majority": 1,
+      "shuffled": {
+        "total": 64,
+        "weighted": 39,
+        "majority": 27
+      }
+    },
+    {
+      "tic": 32150630,
+      "sector": 1,
+      "orientation": -1,
+      "usable": 18104,
+      "eligible": 3076,
+      "windows": [
+        {
+          "index": 11029,
+          "day": 17.68618580954967,
+          "peak_percent": 4.792882785342534,
+          "pairs": 12,
+          "fast_gain": 1.6144886016845703,
+          "slow_gain": 88.50662231445312
+        },
+        {
+          "index": 5033,
+          "day": 8.097243621673897,
+          "peak_percent": 0.3551352992899437,
+          "pairs": 12,
+          "fast_gain": 86.65257263183594,
+          "slow_gain": 0
+        },
+        {
+          "index": 3959,
+          "day": 6.6055696819553305,
+          "peak_percent": 0.6048835904315819,
+          "pairs": 12,
+          "fast_gain": 85.46310424804688,
+          "slow_gain": 0
+        },
+        {
+          "index": 10519,
+          "day": 16.975071634732558,
+          "peak_percent": 0.9197502137776814,
+          "pairs": 12,
+          "fast_gain": 0,
+          "slow_gain": 77.47767639160156
+        },
+        {
+          "index": 8204,
+          "day": 12.575048744385185,
+          "peak_percent": 1.136707010414706,
+          "pairs": 11,
+          "fast_gain": 77.1991958618164,
+          "slow_gain": 0
+        }
+      ],
+      "fast": 3,
+      "slow": 2,
+      "difference": 84.9450626373291,
+      "weighted": 1,
+      "majority": 1,
+      "shuffled": {
+        "total": 64,
+        "weighted": 31,
+        "majority": 30
+      }
+    },
+    {
+      "tic": 53842685,
+      "sector": 1,
+      "orientation": 1,
+      "usable": 18094,
+      "eligible": 527,
+      "windows": [
+        {
+          "index": 12673,
+          "day": 19.214126943701103,
+          "peak_percent": 3.255558903506528,
+          "pairs": 12,
+          "fast_gain": 0,
+          "slow_gain": 31.47171401977539
+        },
+        {
+          "index": 14532,
+          "day": 21.826612897890072,
+          "peak_percent": 4.335278686720367,
+          "pairs": 12,
+          "fast_gain": 0,
+          "slow_gain": 23.838666915893555
+        },
+        {
+          "index": 14950,
+          "day": 22.569663079199017,
+          "peak_percent": 5.54382933860893,
+          "pairs": 12,
+          "fast_gain": 0,
+          "slow_gain": 22.158512115478516
+        },
+        {
+          "index": 3108,
+          "day": 4.430655875241428,
+          "peak_percent": 6.830460321635945,
+          "pairs": 11,
+          "fast_gain": 0,
+          "slow_gain": 20.601520538330078
+        },
+        {
+          "index": 17077,
+          "day": 26.43351569620154,
+          "peak_percent": 4.447097639672193,
+          "pairs": 12,
+          "fast_gain": 20.06702995300293,
+          "slow_gain": 0
+        }
+      ],
+      "fast": 1,
+      "slow": 4,
+      "difference": -78.00338363647461,
+      "weighted": -1,
+      "majority": -1,
+      "shuffled": {
+        "total": 64,
+        "weighted": 29,
+        "majority": 30
+      }
+    },
+    {
+      "tic": 92873799,
+      "sector": 1,
+      "orientation": -1,
+      "usable": 18090,
+      "eligible": 3463,
+      "windows": [
+        {
+          "index": 6658,
+          "day": 10.39560465684508,
+          "peak_percent": 0.5927520583500323,
+          "pairs": 11,
+          "fast_gain": 0.7787923216819763,
+          "slow_gain": 0.03741760179400444
+        },
+        {
+          "index": 6570,
+          "day": 10.273384507354422,
+          "peak_percent": 0.391216586552523,
+          "pairs": 12,
+          "fast_gain": 0.7694427967071533,
+          "slow_gain": 0
+        },
+        {
+          "index": 5734,
+          "day": 9.103960650406634,
+          "peak_percent": 0.7433886684888869,
+          "pairs": 12,
+          "fast_gain": 0.008676999248564243,
+          "slow_gain": 0.6849288940429688
+        },
+        {
+          "index": 12,
+          "day": 0.01666619711227213,
+          "peak_percent": 0.28229636721157636,
+          "pairs": 12,
+          "fast_gain": 0.6240773797035217,
+          "slow_gain": 0.004162065219134092
+        },
+        {
+          "index": 6485,
+          "day": 10.155330967526425,
+          "peak_percent": 0.045855343930090164,
+          "pairs": 12,
+          "fast_gain": 0,
+          "slow_gain": 0.5201511979103088
+        }
+      ],
+      "fast": 3,
+      "slow": 2,
+      "difference": 0.9343297383747995,
+      "weighted": 1,
+      "majority": 1,
+      "shuffled": {
+        "total": 64,
+        "weighted": 33,
+        "majority": 34
+      }
+    },
+    {
+      "tic": 389363695,
+      "sector": 1,
+      "orientation": 1,
+      "usable": 18097,
+      "eligible": 4140,
+      "windows": [
+        {
+          "index": 14991,
+          "day": 22.630526880927846,
+          "peak_percent": 2.6067316988319433,
+          "pairs": 10,
+          "fast_gain": 0,
+          "slow_gain": 78.51432037353516
+        },
+        {
+          "index": 14765,
+          "day": 22.226361082679432,
+          "peak_percent": 5.873870591721997,
+          "pairs": 9,
+          "fast_gain": 60.317787170410156,
+          "slow_gain": 33.32981491088867
+        },
+        {
+          "index": 1731,
+          "day": 2.4500005707222954,
+          "peak_percent": 6.741131058737548,
+          "pairs": 11,
+          "fast_gain": 58.25027084350586,
+          "slow_gain": 17.51934051513672
+        },
+        {
+          "index": 15168,
+          "day": 23.194414438271906,
+          "peak_percent": 3.083603179806138,
+          "pairs": 8,
+          "fast_gain": 0,
+          "slow_gain": 57.76761245727539
+        },
+        {
+          "index": 14811,
+          "day": 22.30274981265893,
+          "peak_percent": 5.083170407047777,
+          "pairs": 8,
+          "fast_gain": 57.49107360839844,
+          "slow_gain": 21.69148063659668
+        }
+      ],
+      "fast": 3,
+      "slow": 2,
+      "difference": -32.763437271118164,
+      "weighted": -1,
+      "majority": 1,
+      "shuffled": {
+        "total": 64,
+        "weighted": 41,
+        "majority": 41
+      }
+    },
+    {
+      "tic": 219423316,
+      "sector": 6,
+      "orientation": -1,
+      "usable": 14811,
+      "eligible": 2428,
+      "windows": [
+        {
+          "index": 4357,
+          "day": 6.07906129889011,
+          "peak_percent": 5.532785813034891,
+          "pairs": 12,
+          "fast_gain": 11.900068283081055,
+          "slow_gain": 105.73029327392578
+        },
+        {
+          "index": 6002,
+          "day": 8.3651414802398,
+          "peak_percent": 0.019587337343773825,
+          "pairs": 11,
+          "fast_gain": 0.08048637211322784,
+          "slow_gain": 0.6510859727859497
+        },
+        {
+          "index": 2505,
+          "day": 3.4957681001210403,
+          "peak_percent": 1.047592679841225,
+          "pairs": 11,
+          "fast_gain": 0.007348375860601664,
+          "slow_gain": 0.596565306186676
+        },
+        {
+          "index": 4326,
+          "day": 6.03600636656347,
+          "peak_percent": 0.41701008963994646,
+          "pairs": 12,
+          "fast_gain": 0.15638554096221924,
+          "slow_gain": 0
+        },
+        {
+          "index": 11519,
+          "day": 17.166420014050573,
+          "peak_percent": 0.1753646805045861,
+          "pairs": 12,
+          "fast_gain": 0.11145692318677902,
+          "slow_gain": 0
+        }
+      ],
+      "fast": 2,
+      "slow": 3,
+      "difference": -94.72219905769452,
+      "weighted": -1,
+      "majority": -1,
+      "shuffled": {
+        "total": 64,
+        "weighted": 33,
+        "majority": 31
+      }
+    },
+    {
+      "tic": 425064757,
+      "sector": 11,
+      "orientation": 1,
+      "usable": 15295,
+      "eligible": 2464,
+      "windows": [
+        {
+          "index": 14384,
+          "day": 22.77654309567015,
+          "peak_percent": 4.708451298858174,
+          "pairs": 12,
+          "fast_gain": 121.59772491455078,
+          "slow_gain": 0
+        },
+        {
+          "index": 12878,
+          "day": 20.68486466280092,
+          "peak_percent": 6.106374071015974,
+          "pairs": 12,
+          "fast_gain": 119.2574234008789,
+          "slow_gain": 0
+        },
+        {
+          "index": 1644,
+          "day": 2.3764077036885283,
+          "peak_percent": 6.314858700609238,
+          "pairs": 12,
+          "fast_gain": 118.3719253540039,
+          "slow_gain": 0
+        },
+        {
+          "index": 4627,
+          "day": 6.56254879675862,
+          "peak_percent": 6.410533782022632,
+          "pairs": 12,
+          "fast_gain": 116.5633316040039,
+          "slow_gain": 2.5741071701049805
+        },
+        {
+          "index": 12134,
+          "day": 19.639024671105744,
+          "peak_percent": 6.099757302869868,
+          "pairs": 12,
+          "fast_gain": 116.32166290283203,
+          "slow_gain": 0.01212766207754612
+        }
+      ],
+      "fast": 5,
+      "slow": 0,
+      "difference": 589.525833344087,
+      "weighted": 1,
+      "majority": 1,
+      "shuffled": {
+        "total": 64,
+        "weighted": 30,
+        "majority": 32
+      }
+    },
+    {
+      "tic": 143699381,
+      "sector": 13,
+      "orientation": -1,
+      "usable": 16906,
+      "eligible": 4633,
+      "windows": [
+        {
+          "index": 8880,
+          "day": 12.41791836197217,
+          "peak_percent": 14.014496454065695,
+          "pairs": 12,
+          "fast_gain": 132.6474151611328,
+          "slow_gain": 1.9414236545562744
+        },
+        {
+          "index": 8915,
+          "day": 12.466529205559254,
+          "peak_percent": 8.481857970448047,
+          "pairs": 12,
+          "fast_gain": 0,
+          "slow_gain": 101.58650970458984
+        },
+        {
+          "index": 6516,
+          "day": 9.08460698025965,
+          "peak_percent": 6.922133760363058,
+          "pairs": 12,
+          "fast_gain": 10.266562461853027,
+          "slow_gain": 99.81902313232422
+        },
+        {
+          "index": 16721,
+          "day": 24.384678192225465,
+          "peak_percent": 7.576955444075684,
+          "pairs": 12,
+          "fast_gain": 83.3580093383789,
+          "slow_gain": 37.52600860595703
+        },
+        {
+          "index": 4854,
+          "day": 6.761017175164852,
+          "peak_percent": 3.661283383592262,
+          "pairs": 12,
+          "fast_gain": 16.884902954101562,
+          "slow_gain": 82.37469482421875
+        }
+      ],
+      "fast": 2,
+      "slow": 3,
+      "difference": -80.09077000617981,
+      "weighted": -1,
+      "majority": -1,
+      "shuffled": {
+        "total": 64,
+        "weighted": 37,
+        "majority": 37
+      }
+    }
+  ],
+  "weighted": 5,
+  "majority": 6
+}

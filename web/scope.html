@@ -226,6 +226,7 @@
       <input id="sample" type="range" min="0" max="24" step="1" value="12" aria-label="Sample time relative to the selected peak">
       <button id="flipTime" aria-pressed="false">Reverse time</button>
     </div>
+    <a class="invitation" id="tryNine" href="#nine"><span>Can you beat the code?</span><b>Try nine stars →</b></a>
     <div id="eventPicks" class="seg" role="group" aria-label="Select a brightening by rank"></div>
     <div class="chartTitle"><b id="pulseCaption">Light around the peak</b><span class="mono">min / %</span></div>
     <canvas class="graph" id="pulsePlot" aria-label="Measured light and both fitted pulses. Use the slider to inspect readings."></canvas>
@@ -243,6 +244,7 @@
     <h3 id="pulseName"></h3>
     <p id="pulseNote"></p>
     <p class="note" id="pulseLimit"></p>
+    <a class="ref" href="#trace">Step through the assembly →</a><br>
     <a id="ticAtlas" class="ref" href="#sky-tess">Locate in atlas →</a><br>
     <a class="ref" href="__HOME__/blob/main/docs/pulse.md">Assembly, data &amp; controls ↗</a>
     <div id="scanTess">
@@ -252,6 +254,75 @@
       <p class="note" id="tessStatus" role="status"></p>
       <button id="tessReset" hidden>Return to LP 310-34</button>
     </div>
+  </aside>
+</section>
+
+<section class="layout" id="nine" hidden aria-label="Nine stars time-direction challenge">
+  <div>
+    <div class="spread trail"><a href="#tess">← TESS</a><span id="position" class="tag"></span></div>
+    <h2>Which way is time running?</h2>
+    <p id="directions">Five windows, one star. Look for a sharp rise and a slower fade. Some records run backwards.</p>
+    <canvas class="graph" id="strips" role="img" aria-label="Five 48-minute windows, each scaled to its own brightness range"></canvas>
+    <div class="bar" id="calls">
+      <button id="voteForward">Forward →</button><button id="voteBackward">← Reversed</button>
+    </div>
+    <div class="bar" id="answer" hidden>
+      <div><b id="outcome" role="status"></b><p id="machine"></p></div>
+      <button class="main push" id="advance">Next star →</button>
+    </div>
+    <p id="stripKey" class="note"></p>
+  </div>
+  <aside>
+    <div class="label">Nine stars / TESS</div>
+    <div id="board" class="spread">
+      <div><span class="tag">You</span><strong id="points">0 / 0</strong></div>
+      <div><span class="tag">Assembly</span><strong id="cpuPoints">0 / 0</strong></div>
+    </div>
+    <div id="progress" role="group" aria-label="Stars in this round"></div>
+    <h3 id="gameTitle">Your turn</h3>
+    <p id="gameNote"></p>
+    <dl id="roundData"></dl>
+    <div class="bar" id="roundBar">
+      <button id="finish">Review all nine</button>
+      <button id="restart" hidden>New round</button>
+    </div>
+    <a class="ref" href="__HOME__/blob/main/docs/nine.md">The test and every result ↗</a><br>
+    <a class="ref" href="#trace">Step through the assembly →</a>
+  </aside>
+</section>
+
+<section class="layout" id="trace" hidden aria-label="Pulse register trace">
+  <div>
+    <div class="spread trail"><a href="#tess">← TESS</a><span class="tag">LP 310-34 &nbsp; / &nbsp; x86-64</span></div>
+    <div class="spread" id="traceHead">
+      <h2>Step through starlight</h2>
+      <select id="tracePeak" aria-label="Select a pulse">
+        <option value="0">Peak 1</option><option value="1">Peak 2</option>
+        <option value="2">Peak 3</option><option value="3">Peak 4</option><option value="4">Peak 5</option>
+      </select>
+    </div>
+    <p class="note" id="traceIntro">Follow one pair of TESS measurements through the 359-byte pulse fit. Orange marks the samples in use.</p>
+    <canvas class="graph" id="scopePlot" aria-label="Current sample pair in the measured window"></canvas>
+    <div class="spread" id="tracePosition"><span class="tag" id="phaseName"></span><span class="mono" id="stepCount"></span></div>
+    <input id="traceRange" type="range" min="0" value="0" step="1" aria-label="Execution step">
+    <div id="stepBar" class="bar">
+      <button id="runTrace" class="main">Run</button>
+      <button id="backTrace" aria-label="Previous instruction">−1</button>
+      <button id="nextTrace" aria-label="Next instruction">+1</button>
+      <button id="nextPair">Pair →</button>
+      <button id="lastTrace">Result</button>
+      <button id="firstTrace" class="push">Reset</button>
+    </div>
+    <div id="listing" aria-label="Five rows from the executed instruction stream"></div>
+    <div id="opResult" class="spread"><b id="traceWrite"></b><span class="mono" id="traceBits"></span></div>
+    <p id="opNote"></p>
+  </div>
+  <aside>
+    <div class="label">After this instruction</div>
+    <div id="registers" aria-label="Scalar register values"></div>
+    <p class="note">The browser records the low 32 bits of each working register in an instrumented WebAssembly build. The listing shows native bytes. The Linux test checks every displayed bit.</p>
+    <a class="ref" id="traceSource" href="__HOME__/blob/main/src/pulse.s">Open this line on GitHub ↗</a><br>
+    <a class="ref" href="__HOME__/blob/main/docs/trace.md">How the recorder works ↗</a>
   </aside>
 </section>
 

@@ -67,16 +67,16 @@ function reportError(error){
 }
 function boot(){
   const optics=new WebAssembly.Module(decode('optics'));
-  const panels={camera:()=>Camera(optics),sky:()=>Sky(optics),kepler:Kepler,hubble:Hubble,prediction:Recovery,tess:Tess};
+  const panels={camera:()=>Camera(optics),sky:()=>Sky(optics),kepler:Kepler,hubble:Hubble,prediction:Recovery,tess:Tess,nine:Challenge,trace:Trace};
   const instruments={},ids=['camera','sky','kepler','hubble','tess'],names=['Camera','Star atlas','Kepler','Hubble','TESS'];
   let active;
   const nav=document.querySelectorAll('nav a');
   function route(){
     const hash=location.hash.slice(1);
-    const key=['prediction','reveal'].includes(hash)?'prediction':hash.startsWith('sky-')?'sky':ids.includes(hash)?hash:
+    const key=['nine','trace'].includes(hash)?hash:['prediction','reveal'].includes(hash)?'prediction':hash.startsWith('sky-')?'sky':ids.includes(hash)?hash:
       ['kepler-10','hat-p-7','kepler-90i','outliers','open','eclipse'].includes(hash)?'kepler':'camera';
     if(active&&active!==key) instruments[active].leave?.();
-    const section=key==='prediction'?'kepler':key;
+    const section=['nine','trace'].includes(key)?'tess':key==='prediction'?'kepler':key;
     $('caseLink').hidden=section==='kepler';
     for(const id of Object.keys(panels)) $(id).hidden=id!==key;
     for(const link of nav){

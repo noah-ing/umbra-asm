@@ -238,3 +238,97 @@ footer .mono,footer a{font-size:11px}
   nav a{font-size:12px}
   #eventPicks button{font-size:10px}
 }
+#tryNine{margin:1px 0 15px}
+#nine h2{font-size:clamp(26px,2.4vw,40px);letter-spacing:-1px}
+#directions{margin:10px 0 16px}
+#strips{height:clamp(370px,47vh,565px)}
+#calls button{flex:1;min-height:46px;font-size:14px}
+#voteForward{border-color:#9d5837;background:#241b17;color:#ffab80}
+#voteBackward{border-color:#4c8791;background:#122024;color:#b5edf4}
+#calls button:hover{filter:brightness(1.28)}
+#answer,#calls{margin-bottom:11px}
+#answer{min-height:46px;line-height:1.35}
+#outcome{font-size:17px;letter-spacing:-.25px}
+#machine{font:12px/1.45 var(--mono);color:var(--read)}
+#advance{min-height:44px}
+#stripKey{margin:0}
+#board{padding-block:8px 16px;border-bottom:1px solid var(--line);gap:10px;justify-content:flex-start}
+#board>div{flex:1}
+#board strong{font:normal clamp(21px,1.8vw,32px)/1.2 var(--mono);color:var(--signal);display:block;margin-top:4px}
+#board #cpuPoints{color:var(--read)}
+#progress{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin:14px 0 24px}
+#progress button{padding:0;min-width:0;height:39px;font-size:11px}
+#progress button[aria-current=true]{border-color:var(--signal);color:var(--ink);opacity:1}
+#progress button:disabled{cursor:default}
+#progress button[data-result=hit]{background:#263535;color:var(--read)}
+#progress button[data-result=miss]{background:#3d241b;color:#ffad82}
+#roundBar{margin-bottom:3px}
+#gameTitle{font-size:21px}
+@media(max-width:680px){
+  #directions{font-size:14px;margin:7px 0 11px}
+  #strips{height:clamp(288px,41vh,438px);height:clamp(288px,41svh,438px)}
+  #stripKey{font-size:12px}
+  #answer{gap:7px}
+  #outcome{font-size:15px}
+  #machine{font-size:11px}
+  #progress button{height:44px}
+  #advance{padding-inline:9px;font-size:11px}
+  #nine h2{font-size:clamp(22px,6.35vw,28px)}
+}
+
+/* Execution listing */
+#traceHead{gap:9px}
+#traceHead h2{font-size:clamp(27px,2.5vw,38px);letter-spacing:-1.2px}
+#tracePeak{appearance:auto;color:var(--ink);background:#1a1c1b;border:1px solid #484945;padding:8px 9px;border-radius:4px;font:13px var(--mono);min-height:42px}
+#traceIntro{margin:8px 0 16px}
+#scopePlot{height:clamp(151px,12.5vw,210px)}
+#tracePosition{margin-top:14px}
+#phaseName{color:var(--read)}
+#stepBar{margin:5px 0 14px}
+#runTrace{min-width:74px}
+#stepBar button{font-size:13px;min-width:44px}
+#listing{background:var(--black);padding:6px 0}
+#listing>div{display:grid;align-items:center;grid-template-columns:54px 172px 65px 1fr;min-height:32px;font:13px/1.28 var(--mono);padding-inline:14px;color:var(--dim);white-space:nowrap}
+#listing>div span:nth-child(2){color:#a2aea9;font-size:12px}
+#listing>div span:nth-child(3){color:var(--read)}
+#listing>div.current{background:#3b2318;color:#ffc394;box-shadow:inset 3px 0 var(--signal)}
+#listing .current span:nth-child(n){color:#ffd4b4}
+#opResult{padding:14px 0 3px;gap:4px}
+#opResult b{font:17px var(--mono);color:var(--signal)}
+#traceBits{color:var(--read)}
+#opNote{font-size:14px;margin-top:5px;min-height:44px}
+#registers>div{display:grid;grid-template-columns:54px 1fr 82px;align-items:center;font:13px/1.4 var(--mono);padding:7px 6px;gap:6px;border-bottom:1px solid #252927}
+#registers span{text-align:right}
+#registers span:last-child{font-size:12px;color:var(--dim)}
+#registers .selected{color:#ffad81;background:#362018}
+#registers .selected span:last-child{color:#ffbe93}
+#registers div:first-child{color:var(--dim);text-transform:uppercase;font-size:11px}
+@media(max-width:1140px){
+  #listing>div{grid-template-columns:46px 142px 61px 1fr;padding-inline:10px;font-size:12px}
+  #listing>div span:nth-child(2){font-size:11px}
+  #stepBar button{padding-inline:10px;font-size:12px}
+}
+@media(max-width:960px){
+  #stepBar{gap:5px}
+  #stepBar button{padding-inline:8px;font-size:11px}
+  #listing>div{grid-template-columns:41px 128px 58px 1fr;font-size:11px}
+}
+@media(max-width:680px){
+  #traceHead h2{font-size:clamp(21px,5.92vw,29px);letter-spacing:-.88px}
+  #tracePeak{font-size:12px;padding-inline:5px;min-height:38px}
+  #traceIntro{font-size:12px}
+  #scopePlot{height:141px}
+  #stepBar{display:grid;grid-template-columns:1.1fr 1fr 1fr 1.3fr 1.25fr 1.2fr;gap:5px}
+  #stepBar button{min-width:0;min-height:42px;padding-inline:1px;font-size:11px;width:100%}
+  #listing{margin:0 -8px}
+  #listing>div{grid-template-columns:36px 58px 1fr;min-height:29px;font-size:12px;padding-inline:9px}
+  #listing>div span:nth-child(2){display:none}
+  #opResult b{font-size:14px}
+  #traceBits{font-size:11px}
+}
+@media(max-width:379px){
+  #traceHead h2{font-size:20px}
+  #stepBar button{font-size:10px}
+  #listing>div{grid-template-columns:30px 51px 1fr;font-size:11px}
+  #traceBits{font-size:10px}
+}

@@ -2,7 +2,7 @@
 .DELETE_ON_ERROR:
 all: native web
 native: build/umbra build/survey build/score build/sun
-wasm: build/optics.wasm build/transit.wasm build/forest.wasm build/pulse.wasm
+wasm: build/optics.wasm build/transit.wasm build/forest.wasm build/pulse.wasm build/recorder.wasm
 web: docs/index.html
 offline: build/UMBRA-02.html docs/UMBRA-02.zip
 score: build/score.s16le
@@ -31,8 +31,8 @@ build/optics.wasm: src/optics.s tools/lift.py | build
 build/transit.wasm build/forest.wasm build/pulse.wasm: build/%.wasm: src/%.s tools/arena.py tools/lift.py | build
 	python3 tools/arena.py $< $@
 
-SOURCES := $(wildcard web/* data/*) docs/photosphere.jpg tools/pack.py tools/cinema.py tools/fit_event.py docs/event.md
-MODULES := build/optics.wasm build/transit.wasm build/forest.wasm build/pulse.wasm
+SOURCES := $(wildcard web/* data/*) docs/photosphere.jpg tools/probe.py tools/pack.py tools/cinema.py tools/fit_event.py docs/event.md
+MODULES := build/optics.wasm build/transit.wasm build/forest.wasm build/pulse.wasm build/recorder.wasm
 docs/index.html: $(SOURCES) $(MODULES)
 	python3 tools/pack.py $@
 
@@ -48,7 +48,7 @@ build/%-native.o: tests/%-native.s | build
 build/%-native: build/%-native.o build/%.o
 	$(LD) -s -z noexecstack -o $@ $^
 
-check: all score cue build/sun.ppm build/transit-native build/forest-native build/pulse-native
+check: all score cue build/sun.ppm build/transit-native build/forest-native build/pulse-native build/trace-native build/pulse.o
 	python3 tools/coefficients.py
 	python3 tests/sun.py build/sun.ppm
 	python3 tools/fit_event.py | cmp - data/event.json
@@ -66,6 +66,9 @@ check: all score cue build/sun.ppm build/transit-native build/forest-native buil
 	node tests/replay.mjs
 	node tests/pulse.mjs
 	node tests/arrow.mjs
+	node tests/nine.mjs
+	python3 tools/probe.py listing build/pulse.o | cmp - data/pulse.hex
+	node tests/trace.mjs
 
 sweep: check
 	node tests/orbits.mjs --sweep
@@ -81,7 +84,7 @@ preview film master: build/umbra build/score.s16le
 
 # Keep expensive motion-picture reels. Their names include the renderer hash.
 clean:
-	rm -f build/*.o build/*.wasm build/*-native build/umbra build/survey build/score build/sun build/sun.ppm build/replay build/*.s16le build/UMBRA-02.html
+	rm -f build/*.o build/probe.s build/*.wasm build/*-native build/umbra build/survey build/score build/sun build/sun.ppm build/replay build/*.s16le build/UMBRA-02.html
 
 .PHONY: cue
 cue: build/replay.s16le
@@ -113,3 +116,16 @@ build/UMBRA-10.mp4: build/sun.ppm build/replay.s16le $(MODULES) tools/replay.cjs
 	  -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:a aac -b:a 192k \
 	  -metadata title='Two Predictions' -movflags +faststart $@
 	test "$$(ffprobe -v error -select_streams v -show_entries stream=nb_frames -of csv=p=0 $@)" = 1152
+
+# Compile the same recorder for the browser and the Linux trace comparison.
+build/recorder.wasm: src/pulse.s tools/probe.py tools/arena.py tools/lift.py | build
+	python3 tools/probe.py wasm $@
+
+build/probe.s: src/pulse.s tools/probe.py | build
+	python3 tools/probe.py assembly > $@
+
+build/probe.o: build/probe.s
+	$(AS) --64 -o $@ $<
+
+build/trace-native: build/trace-native.o build/probe.o
+	$(LD) -s -z noexecstack -o $@ $^

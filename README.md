@@ -2,7 +2,7 @@
 
 A black hole in **7,784 bytes**. A planet finder in **3,720**. Both are Linux executables written in x86-64 assembly.
 
-[**Open the observatory**](https://noah-ing.github.io/umbra-asm/) · [**Run the Kepler experiment**](https://noah-ing.github.io/umbra-asm/#prediction) · [Download the offline edition](https://noah-ing.github.io/umbra-asm/UMBRA-02.zip)
+[**Open the observatory**](https://noah-ing.github.io/umbra-asm/) · [**Run the Kepler experiment**](https://noah-ing.github.io/umbra-asm/#prediction) · [**Step through the assembly**](https://noah-ing.github.io/umbra-asm/#trace) · [Download the offline edition](https://noah-ing.github.io/umbra-asm/UMBRA-02.zip)
 
 [![A hot disk around a black hole, its far side curved above and below the shadow. Rendered in assembly.](art/first-light.jpg)](https://noah-ing.github.io/umbra-asm/)
 
@@ -28,7 +28,9 @@ Together those three events suggest a period of **45.289 days**. The [prediction
 
 [Play the light of LP 310-34 backwards](https://noah-ing.github.io/umbra-asm/#tess). One **359-byte assembly function** fits a fast rise and a slow fade, then the same curve in reverse. Both fits share a loop. Four of five events point in one direction. Pick the fourth to see where the model gets confused.
 
-[How it works](docs/pulse.md) · [Nine more stars](docs/protocol.md) · [Scan your own two-minute TESS files](tools/pulse.mjs)
+[Step through the assembly](https://noah-ing.github.io/umbra-asm/#trace). At instruction 27, two actual telescope readings have just contributed to `xmm5`. The browser records every step. The [Linux test](docs/trace.md) checks all 346,500 scalar register values across 55 fits.
+
+[**Can you beat the code?**](https://noah-ing.github.io/umbra-asm/#nine) We fixed the rules in Git and ran the test on nine more stars. The program got five right. [See every call](docs/nine.md) or [scan your own two-minute TESS files](docs/pulse.md).
 
 ## Five instruments
 
@@ -95,4 +97,4 @@ For the portrait film, follow the [build notes](docs/films.md) and run `make rep
 
 Tests compare 364,662 native and browser pixels, 28,583 trial fits and 9,661 anomaly windows. Independent orbit checks use both Runge–Kutta integration and quadrature. The two executable sizes at the top are complete stripped ELF files from GNU binutils 2.44. The pulse size counts the function’s instructions only. The input data, viewer, score and images are separate.
 
-The camera models a thin disk around a non-spinning black hole. The emission colors, gas texture and procedural background are artistic. Kepler and Hubble measurements are credited in the linked methods. [Catalog sources and license notices](data/STAR-DATA.md) · [Original 5,112-byte version](https://github.com/noah-ing/umbra-asm/tree/3775bb605aae78a5d573669cc5d9de9674d0cfd9)
+The camera models a thin disk around a non-spinning black hole. The emission colors, gas texture and procedural background are artistic. Kepler, TESS and Hubble measurements are credited in the linked methods. [Catalog sources and license notices](data/STAR-DATA.md) · [Original 5,112-byte version](https://github.com/noah-ing/umbra-asm/tree/3775bb605aae78a5d573669cc5d9de9674d0cfd9)

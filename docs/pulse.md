@@ -1,6 +1,6 @@
 # Which way does time run?
 
-[Open TESS](https://noah-ing.github.io/umbra-asm/#tess) · [Read the kernel](../src/pulse.s) · [Try the nine-target test](protocol.md)
+[Open TESS](https://noah-ing.github.io/umbra-asm/#tess) · [Read the kernel](../src/pulse.s) · [Step through a pulse](trace.md) · [Try the nine-target test](nine.md)
 
 Follow the first selected peak in the light of LP 310-34. In two minutes the measured flux goes from about 5% above the sector median to 59% above it. It reaches 67% at the next sample. The field takes much longer to fade.
 

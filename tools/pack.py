@@ -7,6 +7,7 @@ from math import degrees
 from pathlib import Path
 
 from cinema import KEYS
+from probe import annotated
 from fit_event import RA, DEC
 
 home = 'https://github.com/noah-ing/umbra-asm'
@@ -42,6 +43,9 @@ def build(offline):
         bank['tess'] = dict(origin=star['time_origin_btjd'],
                             rows=[[float(r['time_days']),float(r['pdcsap'])]
                                   for r in csv.DictReader(stream)])
+    bank['program'] = annotated()
+    bank['recorder'] = encode(Path('build/recorder.wasm'))
+    bank['nine'] = json.loads(text(data/'windows.json'))
     bank['sun'] = ('data:image/jpeg;base64,'+encode(Path('docs/photosphere.jpg'))
                    if offline else 'photosphere.jpg')
     bank['fields'] = [
@@ -75,7 +79,7 @@ onmessage=({data})=>{
     payload = json.dumps(bank, separators=(',', ':'), allow_nan=False).replace('<', r'\u003c')
     program = '\n'.join((
         "'use strict';", 'const bank='+payload+';', scripts('app','charts','camera','lens','sky','fits'),
-        reduction, scripts('kepler','hubble','clock','recovery','pulse','tess'), 'try{boot();}catch(e){reportError(e);}'
+        reduction, scripts('kepler','hubble','clock','recovery','pulse','tess','challenge','recorder','trace'), 'try{boot();}catch(e){reportError(e);}'
     ))
     if '</script' in program.lower():
         raise ValueError('Unexpected script delimiter')
