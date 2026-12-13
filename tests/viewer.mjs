@@ -16,7 +16,7 @@ assert.ok(!page.includes('__PROGRAM__'));
 const {bank,decode,flyby,stripe,fromCSV,checkSampling,replay}=runInThisContext(
   code.slice(0,code.lastIndexOf('try{boot();'))+
   '\n({bank,decode,flyby,stripe,fromCSV,checkSampling,replay})');
-for(const id of ['transit','optics','forest','pulse','recorder']){
+for(const id of ['transit','optics','forest','pulse','recorder','contact']){
   assert.deepEqual(Buffer.from(decode(id)),readFileSync('build/'+id+'.wasm'));
 }
 const k=new WebAssembly.Instance(new WebAssembly.Module(decode('optics'))).exports;
@@ -41,6 +41,8 @@ assert.equal(result.inside,77);assert.equal(result.dimmer,11);assert.ok(Math.abs
 assert.equal(bank.event.rows.length,21);
 assert.equal(bank.tess.rows.length,16552);
 assert.equal(bank.fields.length,5);
+assert.equal(bank.ground.length,183);
+assert.equal(bank.binary.length,15295);
 const sample=fromCSV(readFileSync('data/kepler-10.csv','utf8'));
 checkSampling(sample.rows);
 assert.throws(()=>fromCSV('1,2'));

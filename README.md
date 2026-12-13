@@ -10,6 +10,18 @@ Pick a pixel. The little plot on the right traces its photon back from the camer
 
 [**Watch Five Transits**](https://noah-ing.github.io/umbra-asm/five-transits.mp4) with sound, or press **Five Transits** in the camera to fly the same path live. Every bell marks a dip that Kepler measured as a planet crossed the face of HAT-P-7. The camera is a simulation. The [music](docs/score.md) is a separate assembly program.
 
+## The eclipse that came 114 minutes late
+
+The flare search kept picking the same part of a binary star’s orbit. So we tried timing the eclipse. A [260-byte function](src/contact.s) marks where the light drops below one level and comes back up. Halfway between the two marks is our estimate of the center.
+
+The printed equations for AA Doradus predict **both eclipses about 114 minutes early**. That offset shows up in 183 older primary timings, too. Keep the periods fixed and try shifting both starting dates by 2,650 days. The TESS medians fall within a second of zero. The data allow several close alternatives. [Here’s what we can establish](docs/clocks.md).
+
+[![Two Clocks. A blue star, the measured eclipse, a trial date and two aligned dips.](art/two-clocks.jpg)](https://noah-ing.github.io/umbra-asm/two-clocks.mp4)
+
+[**Watch Two Clocks**](https://noah-ing.github.io/umbra-asm/two-clocks.mp4) · 40 seconds, portrait. The opening bells play the time difference. At 24 seconds they strike together.
+
+[**Test the clocks**](https://noah-ing.github.io/umbra-asm/#timing) · Switch to the shallow eclipse, search 400 dates, or see how well a fit to the first 36 primary eclipses predicts the next 44 after a gap.
+
 ## One dip that didn’t repeat
 
 The deepest dip in a 33-day record of Kepler-10 happens once. A search for repetition picks up a much smaller signal every 20 hours.
@@ -34,7 +46,7 @@ Together those three events suggest a period of **45.289 days**. The [prediction
 
 One correct answer was particularly interesting. All five peaks came from nearly the same phase of an eclipsing binary. [Remove those five orbits](https://noah-ing.github.io/umbra-asm/#binary) and the other 77 still show the same rise.
 
-Then we checked two published formulas against the times of 82 primary eclipses. One lands about **114 minutes early**. [Reproduce the timing discrepancy](docs/timing.md) with a single Python command. Its cause is still open.
+That pattern led to the [first timing check](docs/timing.md). Reproduce it with `python3 tests/timing.py`, then run `python3 tests/contact.py` for the two-edge measurement.
 
 ## Five instruments
 
@@ -83,7 +95,7 @@ node tools/batch.mjs data/kepler-10.csv data/hat-p-7.csv > runs.jsonl
 node tests/clock.mjs kepler-10-q2
 ```
 
-[The translator](tools/lift.py) reads a small subset of GNU Intel-syntax assembly. It emits WebAssembly for [photon transport](src/optics.s), the [period search](src/transit.s), [tree traversal](src/forest.s) and [pulse fitting](src/pulse.s). JavaScript handles the instruments, file parsing, search schedule, tree training and plotting. The browser plays an AAC recording of the assembly score. [Input formats](docs/input.md) · [Batch runner](docs/batch.md)
+[The translator](tools/lift.py) reads a small subset of GNU Intel-syntax assembly. It emits WebAssembly for [photon transport](src/optics.s), the [period search](src/transit.s), [tree traversal](src/forest.s), [pulse fitting](src/pulse.s) and [eclipse timing](src/contact.s). JavaScript handles the instruments, file parsing, search schedule, tree training and plotting. The browser plays an AAC recording of the assembly score. [Input formats](docs/input.md) · [Batch runner](docs/batch.md)
 
 ### Verify it or render the films
 
@@ -97,8 +109,8 @@ make master   # 3840 × 1920, four rays per output pixel
 
 The 48-second master traces **33,973,862,400 rays**. It takes a while. [The renderer](tools/cinema.py) saves completed three-second reels under a hash of the executable and camera script. Rerun the same command to resume. The final movie is in `build/UMBRA-master.mp4`.
 
-For the portrait film, follow the [build notes](docs/films.md) and run `make replay`. Only this optional compositor needs a Node package and local fonts.
+For the portrait films, follow the [build notes](docs/films.md) and run `make replay` or `make clocks`. Only the optional portrait compositors need a Node package and local fonts.
 
-Tests compare 364,662 native and browser pixels, 28,583 trial fits and 9,661 anomaly windows. Independent orbit checks use both Runge–Kutta integration and quadrature. The two executable sizes at the top are complete stripped ELF files from GNU binutils 2.44. The pulse size counts the function’s instructions only. The input data, viewer, score and images are separate.
+Tests compare 364,662 native and browser pixels, 28,583 trial fits and 9,661 anomaly windows. Independent orbit checks use both Runge–Kutta integration and quadrature. The two executable sizes at the top are complete stripped ELF files from GNU binutils 2.44. The pulse and eclipse sizes count the instructions in each function. The input data, viewer, score and images are separate.
 
 The camera models a thin disk around a non-spinning black hole. The emission colors, gas texture and procedural background are artistic. Kepler, TESS and Hubble measurements are credited in the linked methods. [Catalog sources and license notices](data/STAR-DATA.md) · [Original 5,112-byte version](https://github.com/noah-ing/umbra-asm/tree/3775bb605aae78a5d573669cc5d9de9674d0cfd9)

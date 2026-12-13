@@ -65,6 +65,7 @@
         <button>Light</button><button>Shift</button><button>Direct</button><button>Echoes</button>
       </div>
       <p id="layerText" class="note"></p>
+      <a class="invitation" href="#timing"><span>114 minutes early</span><b>Test the clocks →</b></a>
     </div>
   </div>
   <aside>
@@ -246,6 +247,7 @@
     <p class="note" id="pulseLimit"></p>
     <a class="ref" href="#trace">Step through the assembly →</a><br>
     <a class="ref" href="#binary">See an eclipse fool the fit →</a><br>
+    <a class="ref" href="#timing">Check the eclipse clocks →</a><br>
     <a id="ticAtlas" class="ref" href="#sky-tess">Locate in atlas →</a><br>
     <a class="ref" href="__HOME__/blob/main/docs/pulse.md">Assembly, data &amp; controls ↗</a>
     <div id="scanTess">
@@ -342,6 +344,7 @@
       <button>Five picks</button><button>Overlay</button><button>Remove five</button>
     </div>
     <p id="egressKey" class="note" role="status"></p>
+    <a class="invitation" href="#timing"><span>114 minutes early</span><b>Test the clocks →</b></a>
   </div>
   <aside>
     <div class="label">After the test / TESS</div>
@@ -354,6 +357,49 @@
     <p class="note">This follow-up uses the published period. We tested this explanation after scoring all nine records. The original score stands.</p>
     <a class="ref" href="__HOME__/blob/main/docs/binary.md">Check the fold and sources ↗</a><br>
     <a class="ref" href="#tess">Back to LP 310-34 →</a>
+  </aside>
+</section>
+
+<section class="layout" id="timing" hidden aria-label="AA Doradus eclipse times">
+  <div>
+    <div class="spread trail"><a href="#binary">← AA Doradus</a><a href="https://noah-ing.github.io/umbra-asm/two-clocks.mp4">Watch Two Clocks ↗</a></div>
+    <h2>114 minutes early</h2>
+    <p id="timingLead">A published clock predicts an eclipse while the star is still bright. Keep its period and try changing just the starting date.</p>
+    <div class="seg" id="dipKind" role="group" aria-label="Choose an eclipse">
+      <button>Primary · deep</button><button>Secondary · shallow</button>
+    </div>
+    <div class="chartTitle"><b id="timeDelay" role="status"></b><span class="mono">median delay</span></div>
+    <canvas class="graph" id="timePlot" aria-label="TESS brightness change in percent against minutes from the printed equation. Orange marks the selected prediction."></canvas>
+    <p class="note" id="timeLegend">Minutes from the printed prediction. Blue points show the change in brightness from the sector median. Orange marks the selected clock.</p>
+    <div class="chartTitle"><b>Reference date</b><span class="mono">shift in days</span></div>
+    <div class="seg" id="dateShift" role="group" aria-label="Change both reference dates, in days">
+      <button>Printed</button><button>+2,633</button><button>+2,650</button><button>+2,667</button>
+    </div>
+    <p class="note" id="shiftResult"></p>
+    <div id="clockTrial">
+      <div class="spread"><h3>Across the gap</h3><button class="main" aria-controls="timingFit gapResult" id="reveal44">Reveal 44</button></div>
+      <p>Fit a clock to the first 36 clean primary eclipses. How far will it drift after a break in observations?</p>
+      <canvas class="graph" id="timingFit" aria-label="Errors in seconds by orbital cycle with a break in TESS coverage"></canvas>
+      <p class="note" id="gapResult" role="status"></p>
+    </div>
+  </div>
+  <aside>
+    <div class="label">AA Doradus / TESS 11</div>
+    <h2>Two clocks</h2>
+    <p>Each equation in <a href="https://doi.org/10.1093/mnras/stab620">Baran et al. (2021), §4</a> gives one starting date and a period. These are the values in use, in days.</p>
+    <dl id="clockData"></dl>
+    <h3>Measured minus predicted</h3>
+    <p>Median differences from the nearest prediction. A positive number means the eclipse came later.</p>
+    <dl id="clockCompare"></dl>
+    <button class="wide" id="scanDates">Search 400 dates <span>→</span></button>
+    <p id="scanResult" role="status">Keep the printed fractional days. Test whole-day shifts that put the primary date between BJD 2458300 and 2458700.</p>
+    <p class="note">We chose this range after seeing the observations. A good fit cannot establish which dates the authors intended.</p>
+    <h3 class="clockMethod">Finding the center</h3>
+    <p>A 260-byte assembly routine finds where the light falls and rises through the same level. Their midpoint gives the time. Two primary events lack clean edges.</p>
+    <p>The ground comparison uses 20 observatory timings and 163 SuperWASP estimates. Some come from fits to partial light curves.</p>
+    <button class="wide" id="saveTimes">Save 345 timings <span>CSV ↓</span></button>
+    <a class="ref" href="__HOME__/blob/main/docs/clocks.md">Equations, uncertainty and sources ↗</a><br>
+    <a class="ref" href="__HOME__/blob/main/src/contact.s">Read the assembly ↗</a>
   </aside>
 </section>
 

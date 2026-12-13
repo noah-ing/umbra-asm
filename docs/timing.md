@@ -4,6 +4,8 @@
 
 The [five orange peaks](https://noah-ing.github.io/umbra-asm/#binary) are near the end of the **secondary** eclipse. This separate check concerns the much deeper **primary** eclipse. The [original fold](binary.md) took the period from Baran et al. and found its own time origin in the observations. None of its results depend on the published starting time.
 
+[Follow-up](clocks.md) · Time the two edges of each eclipse and check a possible pair of starting dates against 183 ground timings.
+
 ## Two predictions for the same dip
 
 Each clock gives a primary minimum at $T_0 + nP$ for integer $n$. Subtract 2,457,000 from BJD to use the TESS time column. Compare the closest predicted minimum to the assembly fit at BTJD 1599.993603.

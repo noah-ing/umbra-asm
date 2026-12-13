@@ -342,3 +342,23 @@ footer .mono,footer a{font-size:11px}
   #aaStory{font-size:14px}
   #orbitData,#egress{height:183px}
 }
+
+/* Two clocks */
+#timing>div h2{font-size:clamp(32px,3.25vw,56px);letter-spacing:-1.65px}
+#timingLead,#clockTrial p{margin-top:9px}
+#timing #dateShift{scroll-margin-top:32vh}
+#dipKind,#saveTimes{margin-top:17px}
+#timePlot{height:clamp(228px,20.4vw,350px)}
+#timeDelay{font:normal clamp(22px,2.2vw,36px)/1.2 var(--mono);letter-spacing:-1.2px;color:var(--signal)}
+#timingFit{margin-top:14px;height:clamp(170px,14.5vw,240px)}
+#clockTrial,.clockMethod{padding-top:20px;margin-top:22px;border-top:1px solid var(--line)}
+#clockData dd{font-size:13px}
+#dateShift button[aria-pressed=true]{color:#ffab7c;border-color:var(--signal);background:#301f16}
+@media(max-width:680px){
+  #timingLead,#clockTrial p{font-size:14px}
+  #timeDelay{font-size:21px}
+  #timing .chartTitle{margin-top:14px}
+  #dateShift button{font-size:12px;min-height:45px}
+  #timePlot{height:clamp(190px,27svh,245px)}
+  #timing .note{font-size:13px}
+}

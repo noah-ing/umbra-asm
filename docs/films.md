@@ -1,6 +1,6 @@
-# The two films
+# Three films
 
-Each film lasts 48 seconds. A quarter of a second of playback contains six frames and 12,000 stereo samples. Both scores begin as signed 16-bit PCM written by [a freestanding synthesizer](../src/score.s). Their tunings come from different stars.
+Five Transits and Two Predictions run 48 seconds each. Two Clocks runs 40. Every second contains 24 frames and 48,000 stereo samples. The first two films share a [freestanding synthesizer](../src/score.s). Two Clocks has its [own instrument](../src/chime.s).
 
 ## Five Transits
 
@@ -28,7 +28,7 @@ The large print starts at 7680 × 3840 and uses a Lanczos filter before encoding
 
 The plots use the numerical light curves, the frozen windows and the same search kernels as the page. Stars in the backdrop come from a field centered on Kepler-10. A separate [assembly renderer](sun.md) makes the illustrated stellar disk. Its spots and prominences are invented. Orbital positions, apparent sizes and movie time are illustrative. The star was unresolved in these measurements.
 
-The [portrait compositor](../tools/replay.cjs) uses Node.js, Canvas and two local fonts, **Liberation Sans** and **DejaVu Sans Mono**. This optional build is the only one that needs a Node package. From the repository root on x86-64 Linux, run
+The [portrait compositor](../tools/replay.cjs) uses Node.js, Canvas and two local fonts, **Liberation Sans** and **DejaVu Sans Mono**. Only the two portrait films need this Node package. From the repository root on x86-64 Linux, run
 
 ```sh
 npm install --no-save --no-package-lock @napi-rs/canvas@0.1.100
@@ -50,3 +50,22 @@ The output is `build/UMBRA-10.mp4`, 1080 × 1920 at 24 frames per second. For st
 | 42–48 s | The closing illustration names the known planet Kepler-10 c. |
 
 The depth of each fixed window controls the gain of one bell. [Score notes](score.md) give the times and gains, including the two quarter 2 events. [The verification](../tests/replay.mjs) mutes each of those bells in a separate build and checks that the waveform up to that instant stays unchanged.
+
+## Two Clocks
+
+[Watch the film](https://noah-ing.github.io/umbra-asm/two-clocks.mp4) · [Check the clocks](https://noah-ing.github.io/umbra-asm/#timing) · [Timing notebook](clocks.md)
+
+The primary eclipse of AA Doradus arrives 114.37 minutes later than the printed prediction, taking the median over 80 centers. Compress an orbit into eight seconds and the delay becomes **116,612 stereo frames**. The first pair of bells in [chime.s](../src/chime.s) sound that far apart. Transposing the orbital frequency up 23 octaves gives a pitch of 371.226 Hz.
+
+| First bell | Gap to the second | Picture |
+| --- | ---: | --- |
+| 1 s | 2.4294 s | The illustrated companion crosses the star. |
+| 9 s | 1.2147 s | Blue dots trace the measured drop in light. |
+| 17 s | 0.1518 s | Two hands close the gap on a dial. |
+| 24 s | 0 s | Both clocks use the same whole-day shift. |
+
+The last three gaps are musical choices. The clocks do not physically converge. The [stereo synthesizer](../src/chime.s) uses groups of four resonators and eight delay lines. [The test](../tests/chime.py) recomputes the first interval from the light curve and checks all eight start times in the assembled score.
+
+The [compositor](../tools/late.cjs) uses the assembly stellar plate with a blue-white palette. The surface, orbital geometry and backdrop are illustrative. The charts use the actual sector 11 measurements and the same timing module as the browser. The film's second chart changes the vertical scale between eclipses so the much smaller secondary dip is visible.
+
+With the fonts and Canvas package from the preceding section installed, run `make clocks`. The output is `build/UMBRA-13.mp4`, 1080 × 1920 with 960 frames. To review individual scenes, run `node tools/late.cjs 3.5 14 18 27 36`. The web copy is 720 × 1280.
