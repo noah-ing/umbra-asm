@@ -3,12 +3,13 @@
 
 .section .rodata
 .Lusage:
-    .ascii "Usage: umbra [WIDTH HEIGHT [TIME [TILT [ROLL [ZOOM]]]]] > frame.ppm\n"
+    .ascii "Usage: umbra [WIDTH HEIGHT [TIME [TILT [ROLL [ZOOM [X [Y]]]]]]] > frame.ppm\n"
     .ascii "  WIDTH, HEIGHT  1..8192 pixels (default 1440 900)\n"
     .ascii "  TIME           0..3600 seconds (0)\n"
     .ascii "  TILT           1..89 degrees (12)\n"
     .ascii "  ROLL           -180..180 degrees (-9)\n"
     .ascii "  ZOOM           0.2..5 (1)\n"
+    .ascii "  X, Y           image center offset in half-heights, -4..4 (0, 0)\n"
     .ascii "Use plain decimals with up to 14 digits. Dimensions must be integers.\n"
 .set usage_size, . - .Lusage
 .Lioerror:
@@ -18,12 +19,12 @@
 .Lhalf: .float 0.5
 # Inclusive bounds in tenths, so we can validate before rounding to f32.
 .Llimits:
-    .long 10,81920, 10,81920, 0,36000, 10,890, -1800,1800, 2,50
+    .long 10,81920, 10,81920, 0,36000, 10,890, -1800,1800, 2,50, -40,40, -40,40
 
 .data
 .Lparams:
     .long 1440,900
-    .float 0,12,-9,1
+    .float 0,12,-9,1,0,0
     .space 12                        # space for "P6\n8192 8192"
 .Ltail:
     .ascii "\n255\n"
@@ -46,7 +47,7 @@ _start:
     mov r13, [rsp]
     dec r13                          # number of arguments after program name
     jz .Lbegin
-    cmp r13, 6
+    cmp r13, 8
     ja .Linvalid
     cmp r13, 2
     jb .Linvalid
@@ -117,6 +118,7 @@ _start:
     subss xmm1, xmm0
     addss xmm1, xmm1
     divss xmm1, [rip + .Lheight]
+    subss xmm1, [rip + .Lparams + 28]
     movss [rip + .Lv], xmm1
     mov rbp, rbx
     xor r15d, r15d                   # x
@@ -126,6 +128,7 @@ _start:
     subss xmm0, [rip + .Lwidth_half]
     addss xmm0, xmm0
     divss xmm0, [rip + .Lheight]
+    subss xmm0, [rip + .Lparams + 24]
     movss xmm1, [rip + .Lv]
     call pixel
     mov [rbp], eax

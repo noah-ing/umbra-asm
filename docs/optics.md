@@ -1,67 +1,128 @@
-# How a pixel finds the other side of the disk
+# How one pixel sees the far side of the disk
 
-[Open the camera](https://noah-ing.github.io/umbra-asm/) · [Source](../src/optics.s)
+[Open the camera](https://noah-ing.github.io/umbra-asm/) · [Read the assembly](../src/optics.s) · [Check the numbers](../tests/orbits.mjs)
 
-Put the camera at infinity. Give each pixel a parallel ray, displaced from the center by an impact parameter $b$. Distances are measured in Schwarzschild radii $R_s=2GM/c^2$. At 1× zoom the frame spans $13.9 R_s$ vertically.
+Pick a point just outside the dark center. Follow the ray backward from the camera. It can pass through the glowing disk, swing around the hole and cross the disk again, all on its way to the same pixel. Those crossings show different parts of the disk at different emission times.
 
-## The orbit
+For example, a ray with impact parameter $b=2.59835005$ sweeps about **681.79°** before it escapes. That angle includes the ordinary 180° sweep of a straight ray passing the origin. Move inward by about $0.00028$ Schwarzschild radii and the photon falls in.
 
-A non-rotating black hole is spherically symmetric. Each photon stays in one plane through the center. In that plane write $u=R_s/r$ and measure the swept angle $p$ from the camera. A prime denotes a derivative with respect to $p$. In these units the inward initial conditions and null orbit equation are
+## Set the scale
 
-$$
-u(0)=0,\qquad u'(0)=k=1/b,\qquad u''=\tfrac32u^2-u.
-$$
+The camera is orthographic, at infinity. Lengths are in Schwarzschild radii $R_s=2GM/c^2$ and times are in $R_s/c$. At 1× zoom the picture spans $13.9R_s$ vertically. The apparent offset of a ray from the center is its impact parameter $b$.
 
-The horizon is $u=1$. A return to $u=0$ means escape. At $b=3\sqrt{3}/2$ the ideal ray asymptotically approaches the circular photon orbit at $r=1.5R_s$. This explains why the image of the shadow appears wider than the horizon. The thin photographic glow near that critical impact parameter is an added exposure effect.
-
-## Seven scalar arithmetic instructions
-
-The assembly advances a difference $d_n=u_n-u_{n-1}$, using $h=\pi/32$. The first integral is $(u')^2=k^2-u^2+u^3$. Differentiate the orbit equation twice and substitute that first integral to get
+Every photon orbit around a non-spinning black hole lies in a plane through the center. Write $u=R_s/r$ and let $p$ be the swept angle in that plane, starting on the camera side. Primes denote derivatives with respect to $p$. Put $k=1/b$ and $Q=k^2$. The Schwarzschild equation for light and its first integral are
 
 $$
-u''''=3k^2+u-7.5u^2+7.5u^3.
+u(0)=0,\qquad u'(0)=k,\qquad u''=\tfrac32u^2-u,
 $$
 
-Expanding the centered second difference gives
-
 $$
-d_{n+1}=d_n+h^2 u''_n+\frac{h^4}{12}u''''_n+O(h^6).
+(u')^2=Q-u^2+u^3.
 $$
 
-All the coefficients can be folded ahead of time. Only the constant term depends on the ray. In [the inner loop](../src/optics.s), register `xmm9` holds $u$, `xmm10` holds the difference and `xmm11` holds $h^4 k^2/4$. These seven arithmetic instructions update the difference, followed by the position addition at the top of the next iteration.
+The horizon is $u=1$. Returning to $u=0$ means escape. The photon sphere has radius $1.5R_s$, while the critical impact parameter is $b_c=3\sqrt{3}/2$. Those are different distances. The latter sets the apparent radius of the shadow for background light.
+
+## Four arithmetic instructions for the radial update
+
+The step is $h=\pi/32$. The solver changes variables from $u$ to a smooth quartic $Y(u)$, chosen so its centered second difference is very nearly quadratic. Keeping the difference $d_n=Y_n-Y_{n-1}$ gives
+
+$$
+d_{n+1}=d_n+Y_n(Y_n+B)+C,\qquad Y_{n+1}=Y_n+d_{n+1}.
+$$
+
+The regular path in [optics.s](../src/optics.s) uses these instructions to update $d$. The position addition comes at the top of the next iteration. Travel time, plane intersections, termination checks and the special critical path are additional work.
 
 ```asm
-movss xmm0, [rip+c3]
+movss xmm0, xmm9      # Y
+addss xmm0, xmm15     # Y + B
 mulss xmm0, xmm9
-addss xmm0, [rip+c2]
-mulss xmm0, xmm9
-addss xmm0, [rip+c1]
-mulss xmm0, xmm9
-addss xmm0, xmm11
-addss xmm10, xmm0
+addss xmm0, xmm11     # + C
+addss xmm10, xmm0     # update d
 ```
 
-The first step uses the Taylor expansion of $u(h)$ through degree seven. A ray stops at the horizon, escape, or 192 steps (three turns). The last segment is interpolated linearly. The near-radial singularity at $b=0$ is handled by clamping the integration input to 0.001. Tiny endpoint angles should be interpreted accordingly.
+### Where the coefficients come from
 
-## Meeting the disk
-
-After undoing camera roll, let $d_y$ be the vertical component of the unit screen direction and $e$ the camera elevation. The signed height above the equatorial plane, divided by radius, is
+For any polynomial $F(u)$ the chain rule and the first integral give the operator
 
 $$
-\sin(e)\cos(p)+d_y\cos(e)\sin(p).
+L F = (Q-u^2+u^3) F''(u)+(1.5u^2-u) F'(u).
 $$
 
-Its first zero is evaluated with a half-angle reduction and a short arctangent polynomial. Subsequent zeros occur exactly 32 steps apart. The solver interpolates $u$ quadratically at these angles. It adds emission when $3R_s<r<18R_s$, then reduces transmission. This makes multiple images of a single disk possible. An escaping ray samples stars in the direction it finally takes.
+Here the derivatives on the right are with respect to $u$. Applying $L$ takes two angular derivatives. With $s=h^2$, expand the centered second difference of an unknown polynomial $W$ in even powers of $h$.
 
-Emission is a visualization. The disk is thin, with procedural noise sheared at a rate proportional to $r^{-3/2}$. A circular-orbit frequency ratio biases the three color channels by different powers. The camera uses a soft highlight curve and a narrow glow. The model omits spin, travel-time delays, finite disk thickness and radiative transfer. The sky is a stylized projection, and the clock sets animation phase without assigning a mass to the black hole.
+$$
+\Delta^2 W = sLW+\frac{s^2}{12}L^2 W+\frac{s^3}{360}L^3 W+\frac{s^4}{20160}L^4 W+O(s^5).
+$$
 
-## Reading the probe
+Start with $W=u$. At each order in $s$, add terms in $u^2,u^3,\ldots$ to $W$ until the expansion matches $A(Q)W^2+BW+C_W$ through that order. For instance, $W=u-5su^2/16+O(s^2)$ cancels the first unwanted cubic term after re-expression in $W$.
 
-The plot shows the photon in its own orbital plane, with the incoming ray on the left. Its orientation is independent of the apparent camera roll. Each plotted position comes from re-running `pixel` with a different step limit. The closest radius is estimated from the largest sampled $u$, bounded by the horizon. Angle swept includes the incoming and outgoing arcs. Even a straight unbent ray from infinity to infinity would sweep 180°.
+The implementation fixes the scale at $A_c=A(4/27)$ and uses $Y=A_c W$, $C=A_c C_W$. This removes one multiply in the inner loop. The first dependence of $A$ on $Q$ occurs at $s^4$, so freezing it introduces a local term of order $h^8$ for fixed $b$. Binary32 roundoff and interpolation also affect the result. [coefficients.py](../tools/coefficients.py) contains the rational coefficients, first-step expansion and inverse series, and checks 20 constants against the actual assembly.
 
-The [reference test](../tests/check.mjs) steps at $\pi/4096$ with double-precision RK4 and finds plane crossings by sign changes. In the 48-ray sample, endpoints and disk counts agree and the maximum endpoint angle difference is about 0.00124 radians. That number applies to the sample only. Very close to the critical orbit, tiny truncation or rounding errors can change both the winding count and the outcome.
+## When roundoff can change the fate of a photon
 
-## Further reading
+Near $b_c$ a tiny slope error can grow exponentially. In the band $|b-b_c|\leq 0.04$, UMBRA tracks the small difference from a known critical solution. Substitution into the orbit equation verifies
 
-- [Eric Bruneton, *Real-time High-Quality Rendering of Non-Rotating Black Holes*](https://arxiv.org/abs/2010.08735) covers the geometry of a thin disk and background stars. UMBRA integrates the orbit per sample.
-- [Schwarzschild geodesics and the photon sphere](https://en.wikipedia.org/wiki/Schwarzschild_geodesics) gives background on the effective potential and the critical impact parameter.
+$$
+q=(2-\sqrt3)e^{-p},\qquad u_c=\frac23-\frac{4q}{(1+q)^2}.
+$$
+
+The assembly advances $q$ by one multiplication per step. It stores $b_c$ as the nearest float and a small residual, then computes $k-k_c=(b_c-b)kk_c$ before rounding can discard the small difference. Subtracting the two radial recurrences gives an update for $z=Y-Y_c$.
+
+$$
+\Delta^2 z=z(z+2Y_c+B)+(B-B_c)Y_c+(C-C_c).
+$$
+
+The solver stops after 192 steps, or three full turns. A step-limit result means that the integration ended before the ray reached either boundary. Nearly radial rays use a small-$b$ expansion of the horizon angle, $b+b^3/24+b^5/280$, including a zero sweep at the center.
+
+## Crossings, color and the emission clock
+
+Let $(d_x,d_y)$ be the unit direction of the pixel in the screen plane after undoing roll. For elevation $e$ above the thin disk, the crossing angles solve
+
+$$
+\sin(e)\cos(p)+d_y\cos(e)\sin(p)=0.
+$$
+
+After the first crossing, every subsequent one is exactly 32 steps later. The code interpolates the radius within the step and adds emission only when $3<r/R_s<18$. Crossing order counts **all** plane intersections from zero. A hit counts only intersections inside the luminous annulus. A ray that misses the material on its first pass can still contribute a higher-order image.
+
+In the following equations $r$ is in units of $R_s$. For circular orbits the observed-to-emitted frequency ratio is
+
+$$
+g=\frac{\sqrt{1-1.5/r}}{1+b d_x\cos(e)/\sqrt{2r^3}}.
+$$
+
+The sign convention puts the approaching side toward negative $d_x$. A value above one indicates blueshift. The displayed colors, finite-lived plasma patterns, transparency and narrow highlight around the critical orbit are artistic choices.
+
+The absolute propagation time from infinity diverges. To obtain a finite relative clock, write $r_*=r+\ln(r-1)$ and integrate
+
+$$
+J=\int_0^p\frac{dq}{k+|u'(q)|}.
+$$
+
+This is the travel time with the absolute tortoise-coordinate change removed. Each step contributes approximately $h^2/(hk+|\Delta u|)$. For an inward crossing the reported time is $J-r_*$. For an outward crossing it is $J+r_*-2r_*(r_{\min})$. A parabolic fit at the turn refines $r_{\min}$. The arbitrary common time origin allows negative values. The animation subtracts the relative light time before rotating each patch of gas.
+
+## Reproduce the checks
+
+From the repository root, use Python 3, Make and Node.js 18 or later.
+
+```sh
+make wasm
+python3 tools/coefficients.py
+node tests/orbits.mjs
+node tests/orbits.mjs --sweep
+```
+
+The short run checks 70 rays plus the center. The extended run uses a fixed seed and includes 2,400 deliberately near-critical samples among 9,010 rays. It evaluates the first integral by double-precision quadrature. Hyperbolic substitutions remove the square-root singularity at the turn. This calculation is independent of the assembly recurrence. A further [RK4 test](../tests/check.mjs) integrates the second-order equation directly.
+
+| Extended run | Observed result |
+| --- | ---: |
+| Endpoints and luminous crossing counts agreed | 9,010 / 9,010 |
+| Rays hitting the disk | 4,139 |
+| Rays hitting it more than once | 108 |
+| Largest angular difference | 0.00001931 rad |
+| Largest first-hit radius difference | 0.000532 $R_s$ |
+| Largest first-hit time difference | 0.0162 $R_s/c$ |
+| Largest first-hit frequency ratio difference | 0.0000105 |
+
+These are measured sample differences, rounded up. The reference uses the same rounded impact parameter that the assembly receives. The checks do not bound errors for every possible pixel, validate the appearance of the plasma, or account for black-hole spin, disk thickness or radiative transfer.
+
+For more on the geometry, see [Eric Bruneton, *Real-time High-Quality Rendering of Non-Rotating Black Holes*](https://arxiv.org/abs/2010.08735). UMBRA steps the trajectory for each pixel.

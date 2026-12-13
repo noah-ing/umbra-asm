@@ -11,7 +11,7 @@ const cam = instance.exports;
 // and every color channel, even when a frame spans several Wasm pages.
 let pixels = 0;
 function compare(...args) {
-  const [w, h, time = 0, tilt = 12, roll = -9, zoom = 1] = args;
+  const [w, h, time = 0, tilt = 12, roll = -9, zoom = 1, x0 = 0, y0 = 0] = args;
   const ppm = execFileSync(exe, args.map(String));
   const header = Buffer.from(`P6\n${w} ${h}\n255\n`);
   assert.deepEqual(ppm.subarray(0, header.length), header);
@@ -21,6 +21,8 @@ function compare(...args) {
   if (extra > 0) cam.memory.grow(Math.ceil(extra / 65536));
   const rgba = new Uint8Array(cam.memory.buffer, 0, bytes).fill(0);
   cam.setup(time, tilt, roll, zoom);
+  cam.probe_panx.value = x0;
+  cam.probe_pany.value = y0;
   const split = Math.floor(h / 3);
   cam.render(w, h, split, h);
   assert.ok(rgba.subarray(0, split*w*4).every(x => x === 0));
@@ -40,12 +42,13 @@ const still = compare(321, 201);
 assert.ok(new Set(still).size > 64, 'Expected a visible range of light levels');
 assert.ok(!still.equals(compare(321, 201, 2)), 'Changing time must move the disk');
 compare(240, 136, 7.25, 35.5, -42.75, 1.65);
+compare(350, 175, 27.886, 38, 14, 3.58, 1.42, -0.38);
 compare(91, 133, 3600, 1, 180, 0.2);
 compare(154, 97, 0, 89, -180, 5);
 console.log(`${pixels} pixels match byte for byte across Linux and Wasm`);
 
 for (const args of ['4', '0 1', '1 8193', '1.5 2', '2 3 -1', '4 4 0 90',
-                    '2 2 1 1 181', '3 3 1 1 0 0', '2 2 1e5', '2 2 1 2 3 1 0']) {
+                    '2 2 1 1 181', '3 3 1 1 0 0', '2 2 1e5', '2 2 1 2 3 1 0 0 0', '2 2 1 2 3 1 0 -4.1']) {
   const result = spawnSync(exe, args.split(' '));
   assert.equal(result.status, 2, args);
   assert.equal(result.stdout.length, 0);
@@ -96,7 +99,7 @@ for (const target of [0.5, 1.5, 2.5, 2.59, 2.61, 2.75, 3.1, 3.4, 4, 6, 12, 25]) 
     assert.equal(cam.probe_end.value, ref.end, tag);
     assert.equal(cam.probe_hits.value, ref.hits, tag);
     const error = Math.abs(cam.probe_angle.value - ref.angle);
-    assert.ok(error < 0.003, `${tag}, angle error ${error} rad`);
+    assert.ok(error < 0.00003, `${tag}, angle error ${error} rad`);
     maxError = Math.max(maxError, error);
     rays++;
   }

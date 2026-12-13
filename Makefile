@@ -1,10 +1,11 @@
-.PHONY: all native wasm web check clean
+.PHONY: all native wasm web offline score check sweep clean film master preview
+.DELETE_ON_ERROR:
 all: native web
-native: build/umbra
-wasm: build/optics.wasm
+native: build/umbra build/survey build/score
+wasm: build/optics.wasm build/transit.wasm build/forest.wasm
 web: docs/index.html
-check: all
-	node tests/check.mjs
+offline: build/UMBRA-02.html docs/UMBRA-02.zip
+score: build/score.s16le
 
 build:
 	mkdir -p $@
@@ -15,15 +16,64 @@ build/%.o: src/%.s | build
 build/umbra: build/main.o build/optics.o src/elf.ld
 	$(LD) -s -z noexecstack -o $@ $(filter %.o,$^) -T src/elf.ld
 
+build/survey: build/survey.o build/transit.o src/elf.ld
+	$(LD) -s -z noexecstack -o $@ $(filter %.o,$^) -T src/elf.ld
+
+build/score: build/score.o
+	$(LD) -s -z noexecstack -o $@ $^
+
+build/score.s16le: build/score
+	$< > $@
+
 build/optics.wasm: src/optics.s tools/lift.py | build
 	python3 tools/lift.py $< $@
 
-docs/index.html: web/scope.html build/optics.wasm
-	python3 -c "import pathlib as p,base64 as b; print(p.Path('$<').read_text().replace('__OPTICS__',b.b64encode(p.Path('build/optics.wasm').read_bytes()).decode()))" > $@
+build/transit.wasm build/forest.wasm: build/%.wasm: src/%.s tools/arena.py tools/lift.py | build
+	python3 tools/arena.py $< $@
 
+SOURCES := $(wildcard web/* data/*) tools/pack.py tools/cinema.py tools/fit_event.py docs/event.md
+MODULES := build/optics.wasm build/transit.wasm build/forest.wasm
+docs/index.html: $(SOURCES) $(MODULES)
+	python3 tools/pack.py $@
+
+build/UMBRA-02.html: $(SOURCES) $(MODULES) docs/five-transits.m4a
+	python3 tools/pack.py --offline $@
+
+docs/UMBRA-02.zip: build/UMBRA-02.html
+	python3 -c "from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED; from pathlib import Path; f=ZipFile('$@','w'); f.writestr(ZipInfo('UMBRA-02.html'), Path('$<').read_bytes(),ZIP_DEFLATED,9); f.close()"
+
+build/%-native.o: tests/%-native.s | build
+	$(AS) --64 -o $@ $<
+
+build/%-native: build/%-native.o build/%.o
+	$(LD) -s -z noexecstack -o $@ $^
+
+check: all score build/transit-native build/forest-native
+	python3 tools/coefficients.py
+	python3 tools/fit_event.py | cmp - data/event.json
+	echo 'f123581bc64b389c8cca3b66d35f73c9b07ff9347f8a659da6079c881a1f7229  build/score.s16le' | sha256sum -c -
+	node tests/check.mjs
+	node tests/orbits.mjs
+	node tests/lens.mjs
+	node tests/transit.mjs
+	node tests/survey.mjs
+	node tests/forest.mjs
+	node tests/fits.mjs
+	node tests/batch.mjs
+	node tests/recovery.mjs
+	node tests/viewer.mjs
+
+sweep: check
+	node tests/orbits.mjs --sweep
+	node tests/forest.mjs --sweep
+
+# Each print resumes at a three-second boundary if interrupted.
+preview film master: build/umbra build/score.s16le
+	python3 tools/cinema.py $(if $(filter film,$@),,--$@)
+	ffmpeg -v error -y -i build/$(if $(filter film,$@),print,$@)/picture.mp4 \
+	  -f s16le -ar 48000 -ac 2 -i build/score.s16le -map 0:v -map 1:a \
+	  -c:v copy -c:a aac -b:a 224k -metadata title='Five Transits' -movflags +faststart build/UMBRA-$@.mp4
+
+# Keep expensive motion-picture reels. Their names include the renderer hash.
 clean:
-	rm -rf build
-
-.PHONY: film
-film: build/umbra
-	python3 tools/flyby.py | ffmpeg -hide_banner -loglevel error -y -f image2pipe -framerate 24 -vcodec ppm -i - -vf scale=1536:960:flags=lanczos -c:v libx264 -threads 4 -crf 16 -pix_fmt yuv420p -movflags +faststart build/UMBRA-01.mp4
+	rm -f build/*.o build/*.wasm build/*-native build/umbra build/survey build/score build/*.s16le build/UMBRA-02.html

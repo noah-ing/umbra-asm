@@ -1,56 +1,84 @@
 # UMBRA
 
-A black hole in 5,112 bytes of Linux executable. The JPEG below takes about 96 times as much space.
+A black hole in **7,784 bytes**. A planet finder in **3,720**. Both are Linux executables written in x86-64 assembly.
 
-[**Open the camera**](https://noah-ing.github.io/umbra-asm/) · [Read the assembly](src/optics.s) · [Follow the math](docs/optics.md)
+[**Open the observatory**](https://noah-ing.github.io/umbra-asm/) · [**Run the Kepler experiment**](https://noah-ing.github.io/umbra-asm/#prediction) · [Download the offline edition](https://noah-ing.github.io/umbra-asm/UMBRA-02.zip)
 
-[![UMBRA rendering of a golden accretion disk, its far side bent above and below the black hole](art/first-light.jpg)](https://noah-ing.github.io/umbra-asm/)
+[![A hot disk around a black hole, its far side curved above and below the shadow. Rendered in assembly.](art/first-light.jpg)](https://noah-ing.github.io/umbra-asm/)
 
-Tap the black center. Then tap the bright arc above it. The first ray falls in. The second can see the far side of the disk.
+Pick a pixel. The little plot on the right traces its photon back from the camera. Try **Follow a near-critical ray**. It turns about 682 degrees before escaping.
 
-Try **Trace a near-critical ray**. At the default settings this one sweeps about 682° before it gets out. The little orbit plot comes from stopping the same assembly routine at successive steps.
+Press **Five Transits** with the sound on. Every bell marks a dip that Kepler measured as a planet crossed the face of HAT-P-7. The camera is a simulation. The [music](docs/score.md) is a separate assembly program.
 
-## One camera, two builds
+## One dip that didn’t repeat
 
-Every pixel starts in [optics.s](src/optics.s). It integrates a Schwarzschild light path, checks where it crosses the disk and samples a procedural sky if it escapes. The filaments, stars, color and glow all come from arithmetic. There are no input images, GPU shaders or math libraries.
+The deepest dip in a 33-day record of Kepler-10 happens once. A search for repetition picks up a much smaller signal every 20 hours.
 
-- **Linux x86-64** uses GNU `as` and `ld`. The small [driver](src/main.s) writes one scanline at a time to standard output. The only system calls are `write` and `exit`.
-- **Browser** uses a [small translator](tools/lift.py) that reads the same Intel-syntax source and emits WebAssembly. JavaScript handles the camera, worker pool and display. [The whole viewer](docs/index.html) is one file you can save and open offline.
+So mask that signal. Train an isolation forest on the remaining measurements. Its highest-ranked event is the lone deep dip. Run the same search on another quarter over a year later. Its two highest-ranked events are 45.26 days apart.
 
-The size above is the complete stripped ELF from GNU binutils 2.44. The WebAssembly module is 4,469 bytes. The page and its controls are separate from those measurements.
+Together those three events suggest a period of **45.289 days**. The [prediction commit](https://github.com/noah-ing/umbra-asm/blob/31b53d02efbf2532fef81b8fdd2de7b465ec1651/docs/prediction.md) fixes two test windows before checking the brightness readings from a third quarter. Both five-hour windows came back dimmer, by **338 and 374 parts per million**.
 
-## Make a photograph
+[Try the half-period alternative, then reveal Q2.](https://noah-ing.github.io/umbra-asm/#prediction) This is a recovery of the known planet Kepler-10 c. The [full result](docs/recovery.md) covers the assumptions, missing samples, data sources and limitations of this archival test.
 
-From an x86-64 Linux machine with GNU Make and binutils, or a suitable WSL installation, run
+## Four things to try
+
+| Instrument | Try this | Under the hood |
+| --- | --- | --- |
+| [Camera](https://noah-ing.github.io/umbra-asm/#camera) | Separate direct light from later images of the disk. | [Schwarzschild solver](docs/optics.md) |
+| [Star atlas](https://noah-ing.github.io/umbra-asm/#sky) | Align Betelgeuse with a simulated lens. Watch its two images meet in a ring. | [4,989 real catalog stars](docs/atlas.md) |
+| [Kepler](https://noah-ing.github.io/umbra-asm/#kepler) | Search two stars, [stack 14 transits](https://noah-ing.github.io/umbra-asm/#kepler-90i) at published times or [open a FITS file](https://noah-ing.github.io/umbra-asm/#open). | [Box search](docs/transits.md) and [isolation forest](docs/outliers.md) |
+| [Hubble](https://noah-ing.github.io/umbra-asm/#hubble) | Compare visits 1 and 3. The star fades as its apparent displacement grows. | [An 11-year microlensing record](docs/event.md) |
+
+The browser edition runs on the device. To use it without a connection, unzip the [offline edition](https://noah-ing.github.io/umbra-asm/UMBRA-02.zip) and open the HTML file. It includes the observations, assembly kernels and soundtrack. On a phone, the hosted version is easiest.
+
+## Build the instruments
+
+On x86-64 Linux with GNU Make and binutils, including suitable WSL installations, run
 
 ```sh
 make native
-./build/umbra 1920 1200 > first.ppm
-./build/umbra 2560 1600 7.25 38 -22 0.85 > second.ppm
+./build/umbra 1920 1200 10 14 -15 1 > first.ppm
+./build/survey < data/kepler-10.csv
+./build/score > score.s16le
 ```
 
-The output is binary PPM. If you have ImageMagick, `magick first.ppm first.png` converts it to PNG.
+All three programs are freestanding. The [camera](src/main.s) writes P6 PPM, the [scanner](docs/survey.md) writes JSON and the [synthesizer](src/score.s) writes 48 kHz signed 16-bit little-endian stereo PCM. Use `magick first.ppm first.png` to convert the picture with ImageMagick.
+
+The camera takes width and height, followed by as many of the optional arguments as you want. With no arguments it renders the default view.
 
 | Argument in order | Default | Range |
 | --- | ---: | ---: |
-| Width, height in pixels | 1440, 900 | 1–8192 each |
-| Animation time in seconds | 0 | 0–3600 |
-| Elevation above the disk | 12° | 1°–89° |
-| Camera roll | −9° | −180°–180° |
+| Width and height | 1440 × 900 | 1–8192 each |
+| Time, seconds | 0 | 0–3600 |
+| Elevation | 12° | 1°–89° |
+| Roll | −9° | −180°–180° |
 | Zoom | 1× | 0.2×–5× |
+| X and Y framing | 0, 0 | −4 to 4 half-heights, right and up |
 
-Use either no arguments or both dimensions followed by any prefix of the remaining settings.
+### Browser and batch mode
 
-## Take it apart
+Use Make and Python 3.9+ on any architecture. For batch jobs add Node 18+. No package install is required.
 
 ```sh
-make web       # Python 3.9+ and Make, including on macOS or ARM
-make check     # both builds and Node.js 18+ on x86-64 Linux
-make film      # native build, Python and FFmpeg with libx264
+make web offline
+node tools/batch.mjs data/kepler-10.csv data/hat-p-7.csv > runs.jsonl
+node tests/clock.mjs kepler-10-q2
 ```
 
-`make web` regenerates `docs/index.html`. Edit [the template](web/scope.html) or the assembly and rebuild. The translator supports only the instructions and control flow used here. It does not emulate a PC.
+[The translator](tools/lift.py) reads a small subset of GNU Intel-syntax assembly. It emits WebAssembly for [photon transport](src/optics.s), the [period search](src/transit.s) and [tree traversal](src/forest.s). JavaScript handles the instruments, file parsing, search schedule, tree training and plotting. The browser plays an AAC recording of the assembly score. [Input formats](docs/input.md) · [Batch runner](docs/batch.md)
 
-[The tests](tests/check.mjs) compare 188,724 rendered pixels across six native and WebAssembly frames, byte for byte. A separate double-precision Runge–Kutta solver checks 48 rays for their endpoints, disk crossings and angles. `make film` renders a 14-second flyby to `build/UMBRA-01.mp4`.
+### Verify it or render the film
 
-This is an idealized, non-spinning black hole. The ray equation comes from general relativity. The light, color, turbulence and choice of camera are artistic. [Model notes and limits](docs/optics.md) explain what the numbers mean.
+```sh
+make check    # Linux x86-64, GNU tools, Python and Node
+make sweep    # add 9,010 reference rays and 32 forest seeds per target
+make preview  # 960 × 480, FFmpeg with libx264 and AAC
+make film     # 1920 × 960
+make master   # 3840 × 1920, four rays per output pixel
+```
+
+The 48-second master traces **33,973,862,400 rays**. It takes a while. [The renderer](tools/cinema.py) saves completed three-second reels under a hash of the executable and camera script. Rerun the same command to resume. The final movie is in `build/UMBRA-master.mp4`.
+
+Tests compare 364,662 native and browser pixels, 28,583 trial fits and 9,661 anomaly windows. Independent orbit checks use both Runge–Kutta integration and quadrature. The executable sizes above are complete stripped ELF files from GNU binutils 2.44. The input data, viewer, score and images are separate.
+
+The camera models a thin disk around a non-spinning black hole. The emission colors, gas texture and procedural background are artistic. Kepler and Hubble measurements are credited in the linked methods. [Catalog sources and license notices](data/STAR-DATA.md) · [Original 5,112-byte version](https://github.com/noah-ing/umbra-asm/tree/3775bb605aae78a5d573669cc5d9de9674d0cfd9)
