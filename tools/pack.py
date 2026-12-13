@@ -32,7 +32,7 @@ def build(offline):
     def scripts(*paths):
         return '\n'.join(text(code/(path+'.js')) for path in paths)
 
-    bank = {k: encode(Path('build')/(k+'.wasm')) for k in ('optics','transit','forest','pulse','contact')}
+    bank = {k: encode(Path('build')/(k+'.wasm')) for k in ('optics','transit','forest','pulse','contact','blocks')}
     bank.update({k: json.loads(text(data/(k+'.json'))) for k in ('stars','lines','event')})
     # Stellar coordinates as recorded in RA_OBJ and DEC_OBJ of the original
     # Kepler products. The Hubble field uses the published source position.
@@ -85,7 +85,7 @@ onmessage=({data})=>{
     payload = json.dumps(bank, separators=(',', ':'), allow_nan=False).replace('<', r'\u003c')
     program = '\n'.join((
         "'use strict';", 'const bank='+payload+';', scripts('app','charts','camera','lens','sky','fits'),
-        reduction, scripts('kepler','hubble','clock','recovery','pulse','tess','challenge','recorder','trace','binary','contact','timing'), 'try{boot();}catch(e){reportError(e);}'
+        reduction, scripts('kepler','hubble','clock','recovery','pulse','tess','challenge','recorder','trace','binary','contact','timing','lag','delay'), 'try{boot();}catch(e){reportError(e);}'
     ))
     if '</script' in program.lower():
         raise ValueError('Unexpected script delimiter')

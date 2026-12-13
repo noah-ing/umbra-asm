@@ -248,6 +248,7 @@
     <a class="ref" href="#trace">Step through the assembly →</a><br>
     <a class="ref" href="#binary">See an eclipse fool the fit →</a><br>
     <a class="ref" href="#timing">Check the eclipse clocks →</a><br>
+    <a class="ref" href="#delay">Find the five-second delay →</a><br>
     <a id="ticAtlas" class="ref" href="#sky-tess">Locate in atlas →</a><br>
     <a class="ref" href="__HOME__/blob/main/docs/pulse.md">Assembly, data &amp; controls ↗</a>
     <div id="scanTess">
@@ -376,6 +377,7 @@
       <button>Printed</button><button>+2,633</button><button>+2,650</button><button>+2,667</button>
     </div>
     <p class="note" id="shiftResult"></p>
+    <a class="invitation" href="#delay"><span>Inside one orbit</span><b>Find five seconds →</b></a>
     <div id="clockTrial">
       <div class="spread"><h3>Across the gap</h3><button class="main" aria-controls="timingFit gapResult" id="reveal44">Reveal 44</button></div>
       <p>Fit a clock to the first 36 clean primary eclipses. How far will it drift after a break in observations?</p>
@@ -400,6 +402,45 @@
     <button class="wide" id="saveTimes">Save 345 timings <span>CSV ↓</span></button>
     <a class="ref" href="__HOME__/blob/main/docs/clocks.md">Equations, uncertainty and sources ↗</a><br>
     <a class="ref" href="__HOME__/blob/main/src/contact.s">Read the assembly ↗</a>
+  </aside>
+</section>
+
+<section class="layout" id="delay" hidden aria-label="Secondary eclipse delay">
+  <div>
+    <div class="spread trail"><a href="#timing">← Two Clocks</a><span class="tag">AA Doradus / TESS 11</span></div>
+    <h2 id="delayHeading"></h2>
+    <p id="delayStory">TESS recorded the light once every two minutes. Can we still see a five-second delay? Find two deep eclipses and time the shallow one between them.</p>
+    <div class="chartTitle"><b id="lagOrbit"></b><span class="mono" id="lagSelected"></span></div>
+    <canvas class="graph" id="lagTrio" aria-label="Three consecutive eclipses. Orange marks the measured shallow eclipse."></canvas>
+    <label id="lagControl"><span class="spread"><span class="tag">Select an orbit</span><output id="lagCount" for="lagPick"></output></span>
+      <input type="range" id="lagPick" min="1" max="78" value="3" step="1">
+    </label>
+    <p class="note">Three 36-minute windows. Each dot is a reading. Vertical lines mark centers. Colored dots mark the two crossings. The shallow eclipse has its own vertical scale.</p>
+    <div class="chartTitle"><b>All 78 orbits</b><span class="mono">delay / seconds</span></div>
+    <canvas class="graph" id="lagStrip" aria-label="Each dot measures a delay from the midpoint of adjacent primary eclipses. Tap to inspect one orbit."></canvas>
+    <p class="note" id="lagSummary"></p>
+    <div class="chartTitle"><b>8,000 resampled means</b><span class="mono">seconds</span></div>
+    <canvas class="graph" id="lagHist" aria-label="Histogram of mean delays from 8,000 resampled sets of orbits"></canvas>
+    <div class="seg" id="lagBlock" aria-label="Length of resampled blocks" role="group">
+      <button>1 orbit</button><button>4 orbits</button><button>8 orbits</button>
+    </div>
+    <p class="note" id="lagBand" role="status"></p>
+  </div>
+  <aside>
+    <div class="label">Eclipse timing / TESS</div>
+    <h2>Half an orbit</h2>
+    <p>In a circular orbit, one star passes behind the other half a turn after it passes in front. The stars travel on different-sized orbits. The time light takes to reach us can shift the apparent midpoint.</p>
+    <p>Here we take the time halfway between two deep eclipses and subtract it from the shallow eclipse time. Neither published clock enters the calculation.</p>
+    <dl id="lagValues"></dl>
+    <h3>Why it works</h3>
+    <p>The orbit takes a little over six hours. It does not divide evenly into two-minute intervals, so the telescope catches slightly different points along the edges on each pass.</p>
+    <p>Combining many events helps estimate a delay smaller than the interval between readings. A different fit to the same data gives 5.22 s. <a href="https://doi.org/10.1093/mnras/stab620">Baran et al.</a> reported 4.59 s over a longer baseline.</p>
+    <h3 class="clockMethod">How certain is it?</h3>
+    <p>The assembly routine draws groups of consecutive orbits with replacement, staying on the same side of the observing gap. Try longer groups to see how the result depends on the sampling model.</p>
+    <p>The range describes variation under that model. Eclipse asymmetry, the fit and a slightly eccentric orbit can also affect the delay. Timing alone cannot isolate the cause.</p>
+    <button id="lagSave" class="wide">Save the 78 orbits <span>CSV ↓</span></button>
+    <a class="ref" href="__HOME__/blob/main/docs/delay.md">Read the analysis ↗</a><br>
+    <a class="ref" href="__HOME__/blob/main/src/blocks.s">Read the resampler ↗</a>
   </aside>
 </section>
 

@@ -16,7 +16,7 @@ assert.ok(!page.includes('__PROGRAM__'));
 const {bank,decode,flyby,stripe,fromCSV,checkSampling,replay}=runInThisContext(
   code.slice(0,code.lastIndexOf('try{boot();'))+
   '\n({bank,decode,flyby,stripe,fromCSV,checkSampling,replay})');
-for(const id of ['transit','optics','forest','pulse','recorder','contact']){
+for(const id of ['transit','optics','forest','pulse','recorder','contact','blocks']){
   assert.deepEqual(Buffer.from(decode(id)),readFileSync('build/'+id+'.wasm'));
 }
 const k=new WebAssembly.Instance(new WebAssembly.Module(decode('optics'))).exports;

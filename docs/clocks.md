@@ -82,6 +82,10 @@ The small signed medians can hide scatter. With +2,650 days the median **absolut
 
 These are sensitivity checks. We have no formal confidence intervals for the trial. Finite exposures, asymmetry in the eclipse, correlated errors and uncertainty in each published period all affect second-scale comparisons. Interpolation can put a midpoint between samples without establishing its absolute accuracy. Confirmation of the intended reference dates would require the original timing solution or clarification from its authors.
 
+## Within one orbit
+
+[Time the shallow eclipse relative to its two neighbors](delay.md). This cancels the starting date and tests a much smaller delay.
+
 ## Reproduce
 
 From the repository root, Python 3.9+ can run both analyses with the included data. The first uses the darkest samples. The second implements the crossing calculation independently in double precision.

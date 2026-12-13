@@ -2,7 +2,7 @@
 .DELETE_ON_ERROR:
 all: native web
 native: build/umbra build/survey build/score build/sun
-wasm: build/optics.wasm build/transit.wasm build/forest.wasm build/pulse.wasm build/recorder.wasm build/contact.wasm
+wasm: build/optics.wasm build/transit.wasm build/forest.wasm build/pulse.wasm build/recorder.wasm build/contact.wasm build/blocks.wasm
 web: docs/index.html
 offline: build/UMBRA-02.html docs/UMBRA-02.zip
 score: build/score.s16le
@@ -28,11 +28,11 @@ build/score.s16le: build/score
 build/optics.wasm: src/optics.s tools/lift.py | build
 	python3 tools/lift.py $< $@
 
-build/transit.wasm build/forest.wasm build/pulse.wasm build/contact.wasm: build/%.wasm: src/%.s tools/arena.py tools/lift.py | build
+build/transit.wasm build/forest.wasm build/pulse.wasm build/contact.wasm build/blocks.wasm: build/%.wasm: src/%.s tools/arena.py tools/lift.py | build
 	python3 tools/arena.py $< $@
 
 SOURCES := $(wildcard web/* data/*) docs/photosphere.jpg tools/probe.py tools/pack.py tools/cinema.py tools/fit_event.py docs/event.md
-MODULES := build/optics.wasm build/transit.wasm build/forest.wasm build/pulse.wasm build/recorder.wasm build/contact.wasm
+MODULES := build/optics.wasm build/transit.wasm build/forest.wasm build/pulse.wasm build/recorder.wasm build/contact.wasm build/blocks.wasm
 docs/index.html: $(SOURCES) $(MODULES)
 	python3 tools/pack.py $@
 
@@ -48,7 +48,7 @@ build/%-native.o: tests/%-native.s | build
 build/%-native: build/%-native.o build/%.o
 	$(LD) -s -z noexecstack -o $@ $^
 
-check: all score cue build/chime.s16le build/sun.ppm build/transit-native build/forest-native build/pulse-native build/trace-native build/contact-native build/pulse.o
+check: all score cue build/chime.s16le build/sun.ppm build/transit-native build/forest-native build/pulse-native build/trace-native build/contact-native build/blocks-native build/pulse.o
 	python3 tools/coefficients.py
 	python3 tests/sun.py build/sun.ppm
 	python3 tools/fit_event.py | cmp - data/event.json
@@ -71,6 +71,7 @@ check: all score cue build/chime.s16le build/sun.ppm build/transit-native build/
 	python3 tests/timing.py
 	python3 tests/contact.py
 	node tests/contact.mjs
+	node tests/blocks.mjs
 	python3 tests/chime.py
 	python3 tools/probe.py listing build/pulse.o | cmp - data/pulse.hex
 	node tests/trace.mjs

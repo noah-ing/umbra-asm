@@ -362,3 +362,23 @@ footer .mono,footer a{font-size:11px}
   #timePlot{height:clamp(190px,27svh,245px)}
   #timing .note{font-size:13px}
 }
+
+/* Three successive eclipses */
+#delayHeading{font-size:clamp(34px,3.7vw,60px);letter-spacing:-.049em}
+#delayHeading strong{color:var(--signal);font-weight:500}
+#delayStory{margin-top:7px}
+#lagSelected{color:var(--signal);font-size:15px}
+#lagTrio{height:clamp(164px,14.6vw,242px)}
+#lagStrip{height:clamp(190px,15vw,248px);cursor:crosshair;touch-action:pan-y}
+#lagHist{height:clamp(154px,12vw,188px)}
+#lagBlock,#lagControl,#lagSave{margin-top:13px}
+#lagControl{display:block}
+#lagControl+.note{margin-top:0}
+@media(max-width:680px){
+  #delayStory{font-size:14px}
+  #delay .chartTitle b{font-size:16px}
+  #delay .chartTitle{margin-top:16px}
+  #lagSelected{font-size:13px}
+  #lagControl{margin-top:10px}
+  #delay .trail .tag{font-size:9px}
+}

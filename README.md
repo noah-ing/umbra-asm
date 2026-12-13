@@ -22,6 +22,12 @@ The printed equations for AA Doradus predict **both eclipses about 114 minutes e
 
 [**Test the clocks**](https://noah-ing.github.io/umbra-asm/#timing) · Switch to the shallow eclipse, search 400 dates, or see how well a fit to the first 36 primary eclipses predicts the next 44 after a gap.
 
+### Five seconds in two-minute data
+
+[Pick any of 78 orbits.](https://noah-ing.github.io/umbra-asm/#delay) Take the midpoint between two deep eclipses. The shallow eclipse comes **4.95 seconds later on average**. The telescope only sampled once every 120 seconds, but it caught a slightly different part of the dip on each pass.
+
+A [282-byte assembly routine](src/blocks.s) resamples the measurements 8,000 times in one 64 KiB WebAssembly page. Try changing the block length. A [different fit](tools/foldlag.py) to the same record gives 5.22 seconds. This is consistent with the published light travel time signal. [See what can shift the estimate.](docs/delay.md)
+
 ## One dip that didn’t repeat
 
 The deepest dip in a 33-day record of Kepler-10 happens once. A search for repetition picks up a much smaller signal every 20 hours.
@@ -95,7 +101,7 @@ node tools/batch.mjs data/kepler-10.csv data/hat-p-7.csv > runs.jsonl
 node tests/clock.mjs kepler-10-q2
 ```
 
-[The translator](tools/lift.py) reads a small subset of GNU Intel-syntax assembly. It emits WebAssembly for [photon transport](src/optics.s), the [period search](src/transit.s), [tree traversal](src/forest.s), [pulse fitting](src/pulse.s) and [eclipse timing](src/contact.s). JavaScript handles the instruments, file parsing, search schedule, tree training and plotting. The browser plays an AAC recording of the assembly score. [Input formats](docs/input.md) · [Batch runner](docs/batch.md)
+[The translator](tools/lift.py) reads a small subset of GNU Intel-syntax assembly. It emits WebAssembly for [photon transport](src/optics.s), the [period search](src/transit.s), [tree traversal](src/forest.s), [pulse fitting](src/pulse.s), [eclipse timing](src/contact.s) and [block resampling](src/blocks.s). JavaScript handles the instruments, file parsing, search schedule, tree training and plotting. The browser plays an AAC recording of the assembly score. [Input formats](docs/input.md) · [Batch runner](docs/batch.md)
 
 ### Verify it or render the films
 
@@ -111,6 +117,6 @@ The 48-second master traces **33,973,862,400 rays**. It takes a while. [The rend
 
 For the portrait films, follow the [build notes](docs/films.md) and run `make replay` or `make clocks`. Only the optional portrait compositors need a Node package and local fonts.
 
-Tests compare 364,662 native and browser pixels, 28,583 trial fits and 9,661 anomaly windows. Independent orbit checks use both Runge–Kutta integration and quadrature. The two executable sizes at the top are complete stripped ELF files from GNU binutils 2.44. The pulse and eclipse sizes count the instructions in each function. The input data, viewer, score and images are separate.
+Tests compare 364,662 native and browser pixels, 28,583 trial fits and 9,661 anomaly windows. Independent orbit checks use both Runge–Kutta integration and quadrature. The two executable sizes at the top are complete stripped ELF files from GNU binutils 2.44. The pulse, eclipse and resampling sizes count the instructions in each function. The input data, viewer, score and images are separate.
 
 The camera models a thin disk around a non-spinning black hole. The emission colors, gas texture and procedural background are artistic. Kepler, TESS and Hubble measurements are credited in the linked methods. [Catalog sources and license notices](data/STAR-DATA.md) · [Original 5,112-byte version](https://github.com/noah-ing/umbra-asm/tree/3775bb605aae78a5d573669cc5d9de9674d0cfd9)

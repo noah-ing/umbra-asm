@@ -1,4 +1,4 @@
-"""Assemble the transit, Isolation Forest, contact and pulse kernels with the camera lifter.
+"""Assemble the transit, Isolation Forest, contact, blocks and pulse kernels with the camera lifter.
 
 The caller owns the arena starting at byte zero in linear memory.
 The SysV base pointer rdi is implicit. Other inputs use normal registers.
@@ -32,7 +32,7 @@ def module(source):
         return addr, b'\x02' + uint(int(m[2]))  # four-byte alignment
 
     inputs = {'transit': ['esi', 'edx', 'ecx', 'r8d', 'xmm0'],
-              'forest': ['esi'], 'pulse': ['esi'], 'contact': ['esi']}[name]
+              'forest': ['esi'], 'pulse': ['esi'], 'contact': ['esi'], 'blocks': ['esi']}[name]
     signature = b'\x60' + vec([slots[k][1] for k in inputs]) + vec([])
     body = b'\x00' + b''.join(b'\x20' + uint(i) + b'\x24' + slots[k][0]
                               for i, k in enumerate(inputs))
