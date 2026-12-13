@@ -8,7 +8,7 @@ A black hole in **7,784 bytes**. A planet finder in **3,720**. Both are Linux ex
 
 Pick a pixel. The little plot on the right traces its photon back from the camera. Try **Follow a near-critical ray**. It turns about 682 degrees before escaping.
 
-Press **Five Transits** with the sound on. Every bell marks a dip that Kepler measured as a planet crossed the face of HAT-P-7. The camera is a simulation. The [music](docs/score.md) is a separate assembly program.
+[**Watch Five Transits**](https://noah-ing.github.io/umbra-asm/five-transits.mp4) with sound, or press **Five Transits** in the camera to fly the same path live. Every bell marks a dip that Kepler measured as a planet crossed the face of HAT-P-7. The camera is a simulation. The [music](docs/score.md) is a separate assembly program.
 
 ## One dip that didn’t repeat
 
@@ -44,7 +44,7 @@ One correct answer was particularly interesting. All five peaks came from nearly
 | [Hubble](https://noah-ing.github.io/umbra-asm/#hubble) | Compare visits 1 and 3. The star fades as its apparent displacement grows. | [An 11-year microlensing record](docs/event.md) |
 | [TESS](https://noah-ing.github.io/umbra-asm/#tess) | Reverse time, follow a flash, or open a two-minute TESS record. | [Paired pulse fits](docs/pulse.md) |
 
-The browser edition runs on the device. To use it without a connection, unzip the [offline edition](https://noah-ing.github.io/umbra-asm/UMBRA-02.zip) and open the HTML file. It includes the observations, assembly kernels and soundtrack. On a phone, the hosted version is easiest.
+Anyone can use the UMBRA software for free. The browser edition runs on the device. To use it without a connection, unzip the [offline edition](https://noah-ing.github.io/umbra-asm/UMBRA-02.zip) and open the HTML file. It includes the observations, assembly kernels and soundtrack. On a phone, the hosted version is easiest.
 
 ## Build the instruments
 

@@ -4,7 +4,7 @@ Each film lasts 48 seconds. A quarter of a second of playback contains six frame
 
 ## Five Transits
 
-[Fly the camera](https://noah-ing.github.io/umbra-asm/#film) · [Inspect the data behind the bells](https://noah-ing.github.io/umbra-asm/#hat-p-7)
+[Watch the film](https://noah-ing.github.io/umbra-asm/five-transits.mp4) · [Fly the camera](https://noah-ing.github.io/umbra-asm/#film) · [Inspect the data behind the bells](https://noah-ing.github.io/umbra-asm/#hat-p-7)
 
 Kepler saw HAT-P-7 dim five times during the short record used here. Those times govern the **sound**. The image is an independent illustration of a disk around a non-rotating black hole.
 
@@ -17,6 +17,8 @@ On x86-64 Linux with GNU Make, binutils, Python 3.9+ and FFmpeg with libx264 and
 | `make preview` | 960 × 480 | 460,800 | `UMBRA-preview.mp4` |
 | `make film` | 1920 × 960 | 1,843,200 | `UMBRA-film.mp4` |
 | `make master` | 3840 × 1920 | 29,491,200 | `UMBRA-master.mp4` |
+
+The linked 1024 × 512 film is a smaller copy of the 3840 × 1920 master with the stereo score. It uses H.264 video and AAC audio. The camera can also fly the path without downloading the movie.
 
 The large print starts at 7680 × 3840 and uses a Lanczos filter before encoding. Each of the 1,152 frames has its own emission times for the gas seen by different rays. There are no input photographs. Keep the reel directory if interrupted. A completed three-second reel is reused only under its original executable and camera-script hash.
 
