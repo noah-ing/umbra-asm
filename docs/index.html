@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111211">
+<meta name="description" content="An interactive black hole rendered from hand-written x86-64 assembly. Touch a pixel to trace its photon orbit.">
+<title>UMBRA / Black hole ray tracer</title>
+<style>
+:root{color-scheme:dark;--bg:#111211;--ink:#eeeae0;--dim:#aaa9a0;--line:#373835;--signal:#ff692f;--read:#b7d7da;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Helvetica,Arial,sans-serif}
+main{max-width:1640px;margin:auto;padding:0 clamp(18px,3.4vw,64px) 22px}
+header,.mark,.spread,.tools,.bar,.mode,.outcome,footer{display:flex;align-items:center}
+header,footer,.spread,.bar{justify-content:space-between}
+header{height:86px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.mark{gap:15px}
+h1,h2,p{margin:0}
+h1{font:900 30px/1 Helvetica,Arial,sans-serif;letter-spacing:-1.8px}
+h2{font-size:21px;font-weight:500;letter-spacing:-.7px}
+.mono,button,output,a,.status,dt,dd{font:12px/1.35 var(--mono);font-variant-numeric:tabular-nums}
+.mono,dt{color:var(--dim)}
+.tag{font-size:11px;letter-spacing:1.2px;text-transform:uppercase}
+.title{padding-left:17px;border-left:1px solid var(--line);margin-left:4px}
+a,button{color:var(--ink);text-decoration:none}
+a:hover{color:var(--signal)}
+button{cursor:pointer;border:1px solid #494945;background:transparent;border-radius:3px;padding:10px 13px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover{background:#282925;border-color:#71716a}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.55;cursor:wait}
+:focus-visible{outline:2px solid var(--signal);outline-offset:4px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(306px,23vw,365px);gap:clamp(24px,2.6vw,44px)}
+#plate{aspect-ratio:1.6;background:#050607;position:relative;cursor:crosshair;touch-action:pan-y;overflow:hidden;outline-offset:4px}
+#field{width:100%;height:100%;display:block}
+#reticle{position:absolute;width:22px;height:22px;pointer-events:none;transform:translate(-50%,-50%);filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 1px #000)}
+#reticle[hidden]{display:none}
+#wait{position:absolute;left:5%;bottom:7%;font:13px var(--mono);color:var(--ink);margin-right:16px}
+.bar{margin:12px 0 20px;gap:12px}
+.tools{gap:8px}
+#play{background:var(--signal);border-color:var(--signal);color:#15130e;font-weight:bold;min-width:95px}
+#play:hover{background:#ff8455}
+#stamp{letter-spacing:.3px;font-size:12px;white-space:nowrap}
+#save{gap:8px}
+.status{font-size:11px;letter-spacing:.6px;color:var(--dim);margin-left:auto}
+.controls{border-top:1px solid var(--line);padding-top:19px;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,3vw,48px)}
+output{color:var(--ink);font-size:14px}
+label .mono{font-size:12px}
+input{accent-color:var(--signal);display:block;appearance:none;cursor:pointer;width:100%;margin:6px 0 0;height:38px;background:linear-gradient(#888982,#888982) center 13px / 100% 1px no-repeat,repeating-linear-gradient(90deg,#605f59 0 1px,transparent 1px 5%) left 21px / 100% 5px no-repeat}
+input::-webkit-slider-thumb{appearance:none;background:var(--signal);width:8px;height:22px;border-radius:1px;margin-bottom:10px}
+input::-moz-range-thumb{background:var(--signal);height:22px;width:8px;border:0;border-radius:1px;transform:translateY(-5px)}
+aside{display:flex;flex-direction:column;border-top:2px solid var(--ink);padding-top:15px}
+aside p{color:var(--dim);font-size:14px;line-height:1.55;max-width:40em}
+#chart{width:100%;height:auto;display:block;margin:20px 0 0;background:#0a0b0b}
+.outcome{margin-bottom:10px;border-bottom:1px solid var(--line);padding:14px 0;gap:9px}
+#dot{height:8px;width:8px;border-radius:50%;background:currentColor}
+#end{font-size:14px}
+#coords{margin-left:auto}
+dl{margin:0 0 17px}
+dl>div{display:flex;justify-content:space-between;padding:6px 0;align-items:baseline}
+dd{margin:0;color:var(--ink);font-size:14px}
+dt{font:14px Helvetica,Arial,sans-serif}
+#hint{margin-top:10px}
+#near{align-self:stretch;justify-content:space-between;padding:12px 14px;margin-bottom:16px}
+#detail{font-size:13px}
+footer{margin-top:24px;padding:18px 0 0;border-top:1px solid var(--line);gap:12px;flex-wrap:wrap}
+footer .mono,footer a{font-size:11px}
+@media(min-width:1700px){header{height:110px}.layout{margin-top:36px}}
+@media(max-width:1030px){.status{display:none}.layout{gap:20px;grid-template-columns:minmax(0,1fr) 270px}#stamp{font-size:11px}.tools{gap:6px}button{padding:10px}.bar{gap:6px}.controls{gap:15px}}
+@media(max-width:840px){.layout{display:block}header{height:70px;margin-bottom:18px}aside{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-content:start}aside h2,#hint,#chart{grid-column:1}#chart{grid-row:3/6;margin-top:14px}.outcome{grid-column:2;grid-row:1/3;padding-top:0}dl{grid-column:2;grid-row:3}#near,#detail{grid-column:2}#detail{margin-top:0}#plate{margin:0 -2px}#stamp{font-size:12px}.status{display:inline}}
+@media(max-width:600px){main{padding:0 16px 20px}header{height:63px;margin:0;border:0}.title,.status{display:none}.mark{gap:9px}h1{font-size:25px}.mark svg{width:34px}#plate{margin:0 -16px}.bar{gap:5px;margin:12px 0 16px}#play{min-width:78px}#save{margin-left:auto}.controls{padding-top:14px;gap:14px}.controls .spread{display:block}.controls output{display:block;margin-top:4px;font-size:16px}.controls .mono{font-size:11px;letter-spacing:.35px}aside{display:flex;margin-top:10px}#chart{max-height:240px}#detail{margin-bottom:2px}footer{margin-top:20px}.tag{font-size:10px}button{min-height:42px}#hint{margin-top:6px}#stamp{font-size:11px}}
+@media(max-width:410px){#save span{display:none}.tools{gap:6px}#stamp{margin-left:5px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="mark">
+    <svg aria-hidden="true" width="44" height="34" viewBox="0 0 48 34" fill="none" stroke="#ff692f" stroke-width="2.5">
+      <circle cx="24" cy="17" r="15"/><ellipse transform="rotate(-24 24 17)" cx="24" cy="17" rx="24" ry="5"/>
+      <path d="M9 16Q12 3 24 2Q35 2 39 15" fill="#111211"/>
+    </svg>
+    <h1>UMBRA</h1>
+    <div class="mono tag title">Black hole ray tracer<br>x86-64 assembly</div>
+  </div>
+  <a href="https://github.com/noah-ing/umbra-asm" target="_blank" rel="noopener">Source on GitHub ↗</a>
+</header>
+<div class="layout">
+<section aria-label="Camera">
+  <div id="plate" role="group" tabindex="0" aria-label="Ray-traced black hole. Tap to inspect or use arrow keys to move the probe.">
+    <canvas id="field" width="320" height="200"></canvas>
+    <svg id="reticle" hidden viewBox="0 0 22 22" fill="none" stroke="white" stroke-width="1.25" aria-hidden="true">
+      <path d="M0 11h7m8 0h7M11 0v7m0 8v7"/><circle cx="11" cy="11" r="7.5" stroke-width=".75"/>
+    </svg>
+    <p id="wait">Assembling the first frame…</p>
+  </div>
+  <div class="bar">
+    <div class="tools">
+      <button id="play" type="button" aria-pressed="false"><svg width="11" height="12" viewBox="0 0 11 12" fill="currentColor" aria-hidden="true"><path id="icon" d="M1 0L11 6 1 12Z"/></svg><span>Play</span></button>
+      <button id="reset" type="button">Reset</button>
+    </div>
+    <span class="mono" id="stamp">T+ 00.00 s</span>
+    <span class="status" id="format"></span>
+    <button id="save" type="button" aria-label="Save frame as PNG"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1v10m-4-4 4 4 4-4M2 11v3h12v-3"/></svg><span>Save frame</span></button>
+  </div>
+  <div class="controls">
+    <label><span class="spread"><span class="mono tag">Elevation</span><output id="elVal" for="el">12°</output></span><input type="range" id="el" min="1" max="89" step="1" value="12"></label>
+    <label><span class="spread"><span class="mono tag">Roll</span><output id="rollVal" for="roll">−9°</output></span><input type="range" id="roll" min="-180" max="180" step="1" value="-9"></label>
+    <label><span class="spread"><span class="mono tag">Zoom</span><output id="zoomVal" for="zoom">1.00×</output></span><input type="range" id="zoom" min="0.2" max="3" step="0.01" value="1"></label>
+  </div>
+</section>
+<aside aria-label="Photon inspector">
+  <h2>Photon path</h2>
+  <p id="hint">Select a point in the image to follow one ray of light back from the camera.</p>
+  <canvas id="chart" width="640" height="380" role="img" aria-label="Orbit in the ray's plane. The camera is on the left."></canvas>
+  <div class="outcome"><span id="dot"></span><span id="end" aria-live="polite">Tracing…</span><span class="mono" id="coords"></span></div>
+  <dl>
+    <div><dt>Impact parameter</dt><dd id="impact">—</dd></div>
+    <div><dt>Closest radius</dt><dd id="radius">—</dd></div>
+    <div><dt>Angle swept</dt><dd id="angle">—</dd></div>
+    <div><dt>Disk crossings</dt><dd id="hits">—</dd></div>
+  </dl>
+  <button id="near" type="button">Trace a near-critical ray <span aria-hidden="true">↗</span></button>
+  <p id="detail">The circle marks the event horizon. Distances are in Schwarzschild radii (Rₛ). The dashed ring marks the photon sphere.</p>
+</aside>
+</div>
+<footer>
+  <div class="mono">UMBRA 01 &nbsp; / &nbsp; SCHWARZSCHILD MODEL</div>
+  <a href="https://github.com/noah-ing/umbra-asm/blob/main/docs/optics.md" target="_blank" rel="noopener">How the optics work ↗</a>
+</footer>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const field = $('field'), plate = $('plate'), ctx = field.getContext('2d',{alpha:false});
+const controls = ['el','roll','zoom'].map($);
+const bytes = Uint8Array.from(atob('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'), c => c.charCodeAt(0));
+let optics, pool = [], job = 0, busy = false, pending = 0, timer;
+let time = 0, playing = false, then = 0, probe = [.63,.33], pinned = false;
+const camera = () => [time, ...controls.map(el => +el.value)];
+const clamp = x => Math.max(0,Math.min(1,x));
+
+// Each worker owns its own register bank. Jobs contain horizontal strips only.
+// Falling back to the calling thread keeps local-file viewers usable.
+function stripe(kernel, options, w, h, start, end) {
+  const extra = 4*w*end - kernel.memory.buffer.byteLength;
+  if(extra>0) kernel.memory.grow(Math.ceil(extra/65536));
+  kernel.setup(...options);
+  kernel.render(w,h,start,end);
+  return new Uint8ClampedArray(kernel.memory.buffer,4*w*start,4*w*(end-start)).slice();
+}
+function workerMain(){
+  let kernel;
+  onmessage = ({data:d}) => {
+    if(d.module) { kernel = new WebAssembly.Instance(d.module).exports; return; }
+    const data = stripe(kernel,d.options,d.w,d.h,d.start,d.end);
+    postMessage({id:d.id,start:d.start,data},[data.buffer]);
+  };
+}
+function fallback(){
+  if(!pool.length) return;
+  for(const w of pool) w.terminate();
+  pool=[]; job++; busy=false; pending=0; request(playing ? 352 : 960);
+}
+let target, remaining, frameTime;
+function accept({id,start,data}){
+  if(id!==job) return;
+  target.data.set(data, start*target.width*4);
+  if(--remaining) return;
+  busy=false;
+  const {width:w,height:h}=target;
+  if(!pending || playing || w<=512){
+    if(field.width!==w){ field.width=w; field.height=h; }
+    ctx.putImageData(target,0,0);
+    $('wait').hidden=true;
+    $('format').textContent=w+' × '+h;
+    $('stamp').textContent='T+ '+frameTime.toFixed(2).padStart(5,'0')+' s';
+  }
+  if(pending) { const next=pending; pending=0; request(next); }
+}
+function request(w){
+  if(!optics) return;
+  if(busy){pending=w;return;}
+  busy=true;
+  const id=++job, h=w*5/8, options=camera();
+  frameTime=options[0];
+  target=ctx.createImageData(w,h);
+  remaining=pool.length||1;
+  if(!pool.length) { accept({id,start:0,data:stripe(optics,options,w,h,0,h)}); return; }
+  pool.forEach((worker,i)=>worker.postMessage({id,w,h,options,
+    start:Math.floor(i*h/pool.length),end:Math.floor((i+1)*h/pool.length)}));
+}
+function refresh(){
+  clearTimeout(timer);
+  if(!optics) return;
+  inspect();
+  request(480);
+  if(!playing) timer=setTimeout(()=>request(pool.length?1600:960),180);
+}
+function run(now){
+  if(!playing) return;
+  if(!busy){
+    time=(time+Math.min(0.25,(now-then)/1000))%3600;
+    then=now;
+    request(pool.length?480:256);
+  }
+  requestAnimationFrame(run);
+}
+function play(value){
+  if(value===playing) return;
+  playing=value;
+  clearTimeout(timer);
+  $('play').setAttribute('aria-pressed',value);
+  $('play').querySelector('span').textContent=value?'Pause':'Play';
+  $('icon').setAttribute('d',value?'M1 0h3v12H1ZM7 0h3v12H7Z':'M1 0L11 6 1 12Z');
+  if(value){then=performance.now();requestAnimationFrame(run);}
+  else refresh();
+}
+function readings(){
+  controls.forEach(el=>$(el.id+'Val').textContent=el.id==='zoom'?
+    Number(el.value).toFixed(2)+'×':el.value.replace('-','−')+'°');
+}
+function choose(x,y){
+  pinned=true;
+  probe=[clamp(x),clamp(y)];
+  if(optics) inspect();
+}
+function inspect(){
+  const [x,y]=probe, u=(x-.5)*3.2, v=1-y*2;
+  const k=optics;
+  k.setup(...camera());
+  k.pixel(u,v);
+  const b=k.probe_b.value, end=k.probe_end.value, peak=k.probe_peak.value,
+        phi=k.probe_angle.value, hits=k.probe_hits.value;
+  const ink=['#d9ceab','#ff7547','#a1d7de'][end];
+  $('end').textContent=['Step limit','Captured','Escaped'][end];
+  $('dot').style.color=ink;
+  $('coords').textContent='('+Math.round(x*100)+'%, '+Math.round(y*100)+'%)';
+  $('impact').textContent=b.toFixed(4)+' Rₛ';
+  $('radius').textContent=(1/peak).toFixed(2)+' Rₛ';
+  $('angle').textContent=(phi*180/Math.PI).toFixed(1)+'°';
+  $('hits').textContent=hits;
+  $('reticle').style.left=x*100+'%'; $('reticle').style.top=y*100+'%';
+  $('reticle').toggleAttribute('hidden',!pinned);
+
+  // Ask the actual assembly solver to stop on consecutive samples.
+  // No second geodesic implementation is needed to draw the orbit.
+  const path=[[-500,b]];
+  try{
+    for(let i=1;i<192;i++){
+      k.probe_limit.value=i;
+      k.pixel(u,v);
+      if(k.probe_end.value) break;
+      const a=i*Math.PI/32, r=1/k.probe_u.value;
+      path.push([-r*Math.cos(a),r*Math.sin(a)]);
+    }
+  }finally{k.probe_limit.value=192;}
+  if(end){
+    const r=end===1?1:500;
+    path.push([-r*Math.cos(phi),r*Math.sin(phi)]);
+  }
+  plot(path,b,ink);
+}
+function plot(path,b,ink){
+  const c=$('chart').getContext('2d'), scale=151/Math.max(5.2,b+1);
+  c.clearRect(0,0,640,380);
+  c.save();c.translate(320,190);c.lineWidth=1;c.strokeStyle='#222522';c.beginPath();
+  for(let x=-320;x<=320;x+=40){c.moveTo(x,-190);c.lineTo(x,190);}
+  for(let y=-160;y<=160;y+=40){c.moveTo(-320,y);c.lineTo(320,y);}
+  c.stroke();
+  for(const r of [1.5,1]){
+    c.beginPath();c.arc(0,0,scale*r,0,Math.PI*2);
+    c.strokeStyle=r===1?'#d8c4a5':'#9a805c';c.setLineDash(r===1?[]:[5,6]);
+    if(r===1){c.fillStyle='#000';c.fill();}c.lineWidth=2;c.stroke();
+  }
+  c.strokeStyle=ink;c.lineWidth=3;c.lineJoin='round';c.beginPath();
+  for(const [x,y] of path)c.lineTo(x*scale,-y*scale);
+  c.stroke();
+  c.fillStyle=ink;c.beginPath();c.moveTo(-236,-b*scale);
+  c.lineTo(-251,-b*scale-7);c.lineTo(-251,-b*scale+7);c.fill();
+  c.restore();
+}
+
+async function start(){
+  const module=await WebAssembly.compile(bytes);
+  optics=new WebAssembly.Instance(module).exports;
+  try{
+    const src=stripe.toString()+';('+workerMain.toString()+')()';
+    const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+    for(let i=0;i<Math.min(6,navigator.hardwareConcurrency||3);i++){
+      const w=new Worker(url);
+      pool.push(w); w.onerror=fallback;
+      w.onmessage=e=>accept(e.data);
+      w.postMessage({module});
+    }
+    URL.revokeObjectURL(url);
+  }catch{fallback();}
+  plate.onclick=e=>{
+    const r=plate.getBoundingClientRect();
+    choose((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);
+  };
+  plate.onkeydown=e=>{
+    const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+    if(d){e.preventDefault(); const n=e.shiftKey?1:10; choose(probe[0]+d[0]*n/1600,probe[1]+d[1]*n/1000);}
+  };
+  controls.forEach(el=>el.oninput=()=>{readings();refresh();});
+  $('play').onclick=()=>play(!playing);
+  $('reset').onclick=()=>{
+    play(false); time=0; probe=[.63,.33];pinned=false;
+    controls.forEach(el=>el.value=el.defaultValue);readings();refresh();
+  };
+  $('near').onclick=()=>{
+    if(+$('zoom').value>2.5){$('zoom').value=1;readings();refresh();}
+    optics.setup(...camera()); optics.pixel(1,0);
+    const d=2.59835/optics.probe_b.value;
+    choose(.5+.92*d/3.2,.5-Math.sqrt(1-.92**2)*d/2);
+  };
+  $('save').onclick=()=>{
+    play(false);
+    const button=$('save'); button.disabled=true;
+    const link=document.createElement('a');
+    const still=document.createElement('canvas');still.width=1920;still.height=1200;
+    const options=camera(), c=still.getContext('2d');
+    const label=button.querySelector('span');label.textContent='Saving…';
+    const saveRows=y=>{
+      const pixels=stripe(optics,options,1920,1200,y,y+24);
+      c.putImageData(new ImageData(pixels,1920,24),0,y);
+      if(y+24<1200) return requestAnimationFrame(()=>saveRows(y+24));
+      still.toBlob(blob=>{
+        if(blob){
+          link.href=URL.createObjectURL(blob);link.download='UMBRA-'+options[0].toFixed(2)+'.png';
+          link.click(); setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+        }
+        button.disabled=false;label.textContent='Save frame';
+      });
+    };
+    requestAnimationFrame(()=>saveRows(0));
+  };
+  readings(); refresh();
+}
+start().catch(()=>{$('wait').textContent='This viewer requires a browser with WebAssembly enabled.';});
+</script>
+</body>
+</html>
+
