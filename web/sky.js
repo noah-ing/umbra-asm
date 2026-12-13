@@ -7,7 +7,7 @@ function Sky(module){
     id,ra,dec,m,c,name,vec:direction(ra,dec),symbol:'HIP '+id,
     rgb:c<.07?'175,207,255':c<.43?'219,234,255':c<.85?'255,245,217':c<1.3?'255,210,153':'255,165,112'
   }));
-  // These four much fainter fields are fiducial markers, outside the V≤6 sample.
+  // These five much fainter fields are fiducial markers, outside the V≤6 sample.
   const fields=bank.fields.map(([anchor,name,symbol,ra,dec])=>({
     anchor,name,symbol,ra,dec,vec:direction(ra,dec),m:1.6,rgb:'147,240,220'
   }));

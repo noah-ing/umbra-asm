@@ -31,15 +31,25 @@ def build(offline):
     def scripts(*paths):
         return '\n'.join(text(code/(path+'.js')) for path in paths)
 
-    bank = {k: encode(Path('build')/(k+'.wasm')) for k in ('optics','transit','forest')}
+    bank = {k: encode(Path('build')/(k+'.wasm')) for k in ('optics','transit','forest','pulse')}
     bank.update({k: json.loads(text(data/(k+'.json'))) for k in ('stars','lines','event')})
     # Stellar coordinates as recorded in RA_OBJ and DEC_OBJ of the original
     # Kepler products. The Hubble field uses the published source position.
+    star = json.loads(text(data/'lp-310-34.json'))
+    # Keep the full two-minute series. Linear order survives missing samples.
+    # Background and centroid diagnostics remain in the source CSV.
+    with (data/'lp-310-34.csv').open() as stream:
+        bank['tess'] = dict(origin=star['time_origin_btjd'],
+                            rows=[[float(r['time_days']),float(r['pdcsap'])]
+                                  for r in csv.DictReader(stream)])
+    bank['sun'] = ('data:image/jpeg;base64,'+encode(Path('docs/photosphere.jpg'))
+                   if offline else 'photosphere.jpg')
     bank['fields'] = [
         ('kepler-10', 'Kepler-10', 'KIC 11904151', 285.679391, 50.241300),
         ('hat-p-7', 'HAT-P-7', 'KIC 10666592', 292.247280, 47.969519),
         ('kepler-90i', 'Kepler-90', 'KIC 11442793', 284.433491, 49.305160),
         ('hubble', 'OGLE-2011-BLG-0462', 'MOA-2011-BLG-191', degrees(RA), degrees(DEC)),
+        ('tess',star['target'],'TIC '+str(star['tic']),star['ra_deg'],star['dec_deg']),
     ]
     bank.update(home=home, camera=KEYS, k10=observations('kepler-10'), hat=observations('hat-p-7'),
                 stack=json.loads(text(data/'kepler-90i.json')))
@@ -55,6 +65,7 @@ def build(offline):
     bank['credits'] = [text(data/'STAR-DATA.md'), text(Path('docs/event.md')),
                        'NASA Ames Research Center / Kepler DR25 via MAST. '
                        'NASA’s Science Mission Directorate funded the Kepler mission.']
+    bank['credits'].append(star['source']+' / '+star['credit']+' / '+star['mirror_credit']+' / '+star['paper'])
     reduction = scripts('transit','forest','reduction')
     bank['reducer'] = reduction+"""
 onmessage=({data})=>{
@@ -64,7 +75,7 @@ onmessage=({data})=>{
     payload = json.dumps(bank, separators=(',', ':'), allow_nan=False).replace('<', r'\u003c')
     program = '\n'.join((
         "'use strict';", 'const bank='+payload+';', scripts('app','charts','camera','lens','sky','fits'),
-        reduction, scripts('kepler','hubble','clock','recovery'), 'try{boot();}catch(e){reportError(e);}'
+        reduction, scripts('kepler','hubble','clock','recovery','pulse','tess'), 'try{boot();}catch(e){reportError(e);}'
     ))
     if '</script' in program.lower():
         raise ValueError('Unexpected script delimiter')

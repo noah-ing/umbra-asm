@@ -59,6 +59,32 @@ const capped=Fits.read(tess(series(16384,1/48)));
 assert.equal(capped.rows.length,8192);
 assert.equal(capped.bin,2);
 
+// Only the pulse experiment retains every good two-minute sample.
+const native = (points,patch={}) => Fits.read(tess(points,
+  {PROCVER:"'spoc-4.0'",TIMEDEL:1/720,...patch}),{twoMinute:true});
+const two = series(32768,1/720);
+two[0][2]=1;
+two[9][2]=2;
+two[13][1]=0;
+two[17][1]=NaN;
+const kept = native(two);
+assert.deepEqual([kept.raw,kept.valid,kept.rows.length,kept.bin],[32768,32764,32764,1]);
+near(kept.origin,two[1][0]);
+near(kept.rows[8][0],9/720); // preserve the gap at row 9
+assert.throws(()=>native([...two,[2000,99]]),/32,768/);
+assert.throws(()=>native(two.slice(0,35)),/32 good/);
+assert.equal(native(two.slice(0,36)).valid,32);
+assert.throws(()=>native(two,{PROCVER:"'Other'"}),/SPOC/);
+assert.throws(()=>native(two,{TTYPE1:"'SAP_QUALITY'"}),/SPOC/);
+assert.throws(()=>native(fast,{TIMEDEL:1/4320}),/two-minute/);
+assert.throws(()=>native(series(32,1/1440)),/overlap/);
+assert.throws(()=>native(series(32,1/48)),/adjacent/);
+const spike = series(32,1/720);
+spike[0][1]=101000;
+assert.equal(native(spike).rows[0][1],1000);
+spike[0][1]++;
+assert.throws(()=>native(spike),/median/);
+
 for (const [patch,message] of [
   [{EXTNAME:"'PIXELS'"},/LIGHTCURVE/], [{NAXIS1:19},/widths/],
   [{TFORM2:"'1PJ(3)'"},/fixed-width/], [{TFORM5:"'2E'"},/scalar/],
@@ -82,7 +108,9 @@ if (process.argv[2]) {
   const fromFits = (name,sha) => {
     const bytes = readFileSync(join(folder,name));
     assert.equal(createHash('sha256').update(bytes).digest('hex'),sha);
-    return Fits.read(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length));
+    const buffer = bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length);
+    assert.throws(()=>Fits.read(buffer,{twoMinute:true}),/TESS SPOC/);
+    return Fits.read(buffer);
   };
   for (const key of ['hat-p-7','kepler-10']) {
     const ref = JSON.parse(load(key+'.json'));

@@ -6,7 +6,7 @@ Choose Betelgeuse, then turn the lens off. The orange marker sits on its catalog
 
 ## What comes from a telescope
 
-4,989 entries from the Bright Star Catalogue have a HIP identifier, color index and magnitude at most 6. Their coordinates stay fixed at J2000. Four additional field markers show the fainter Kepler and Hubble targets. Their positions come from the Kepler product headers and [published Hubble field](event.md). They have diamond markers and deliberately enlarged symbols. All of these stars are treated as distant sources, irrespective of their actual distances. The sky in the separate **Camera** instrument is procedural.
+4,989 entries from the Bright Star Catalogue have a HIP identifier, color index and magnitude at most 6. Their coordinates stay fixed at J2000. Five additional field markers show the fainter targets. Their positions come from the Kepler and [TESS](pulse.md) product headers and the [published Hubble field](event.md). They have diamond markers and deliberately enlarged symbols. All of these stars are treated as distant sources, irrespective of their actual distances. The sky in the separate **Camera** instrument is procedural.
 
 ## Where the images go
 

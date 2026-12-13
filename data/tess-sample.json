@@ -1,0 +1,182 @@
+{
+  "mission": "NASA TESS",
+  "credit": "NASA Ames Science Processing Operations Center (SPOC). Funding for TESS comes from NASA's Science Mission Directorate.",
+  "license": "Public domain (TESS mission data)",
+  "license_url": "https://registry.opendata.aws/mast-tess/",
+  "archive": "https://archive.stsci.edu/missions-and-data/tess",
+  "source": "https://github.com/spencerw/tess_flare/tree/8b759fdd528790ad0d532eb68e4ccf3a39f8e7bb/test_files",
+  "mirror": "https://raw.githubusercontent.com/spencerw/tess_flare/8b759fdd528790ad0d532eb68e4ccf3a39f8e7bb/test_files/",
+  "selection": "All nine FITS files in the pinned test_files directory in lexicographic filename order. Every TIC appears once. None is TIC 461654150.",
+  "scope": "A convenience sample from a flare analysis repository. No selection on measured flux by UMBRA. Earlier releases can differ from current archive products.",
+  "cadence_seconds": 120,
+  "time": "BJD_TDB minus 2457000.0, in days",
+  "fits_checksums_order": [
+    "primary",
+    "light curve",
+    "aperture"
+  ],
+  "files": [
+    {
+      "product": "tess2018206045859-s0001-0000000029779873-0120-s_lc.fits",
+      "tic": 29779873,
+      "sector": 1,
+      "camera": 4,
+      "ccd": 1,
+      "data_release": 1,
+      "procver": "spoc-3.3.36-20180925",
+      "rows": 20076,
+      "bytes": 2039040,
+      "sha256": "efb01fd710d7eea44afe8e317ed1e9b3eef3e7efa05dc6a8ac06a137a67d19d0",
+      "git_blob": "aab256e9ec371c1abbc19b910b66d80b7f365e75",
+      "fits_checksums": [
+        "9SVDAPUB4PUB9PUB",
+        "XEHVYDFSXDFSXDFS",
+        "FMAIIJ7HFJAHFJ5H"
+      ]
+    },
+    {
+      "product": "tess2018206045859-s0001-0000000031740375-0120-s_lc.fits",
+      "tic": 31740375,
+      "sector": 1,
+      "camera": 3,
+      "ccd": 4,
+      "data_release": 1,
+      "procver": "spoc-3.3.36-20180925",
+      "rows": 20076,
+      "bytes": 2039040,
+      "sha256": "a450ad05e5fa6c201359adfb87d57af24eb0dea7d3754849a4e298592349e630",
+      "git_blob": "2f3fa5c54878336e792507f2770fd0da18d288b4",
+      "fits_checksums": [
+        "UfpeUemeUemeUeme",
+        "eGBAfEB6eEBAeEB5",
+        "fl6agl5Rfl5Xfl5X"
+      ]
+    },
+    {
+      "product": "tess2018206045859-s0001-0000000032150630-0120-s_lc.fits",
+      "tic": 32150630,
+      "sector": 1,
+      "camera": 4,
+      "ccd": 1,
+      "data_release": 1,
+      "procver": "spoc-3.3.36-20180925",
+      "rows": 20076,
+      "bytes": 2039040,
+      "sha256": "b4885d77e32834cb1317aa9829daa6a87d16f8ded9740e93fe34927a5111e24c",
+      "git_blob": "c62380a6083339553bbfa8be8595774f82a5e6a9",
+      "fits_checksums": [
+        "ELWVELVTELVTELVT",
+        "UfraWeoUUeoaUeoU",
+        "a8Bab79Va7AZa79Z"
+      ]
+    },
+    {
+      "product": "tess2018206045859-s0001-0000000053842685-0120-s_lc.fits",
+      "tic": 53842685,
+      "sector": 1,
+      "camera": 1,
+      "ccd": 3,
+      "data_release": 1,
+      "procver": "spoc-3.3.36-20180925",
+      "rows": 20076,
+      "bytes": 2039040,
+      "sha256": "9b0fd2dbfe42fcd4dd4f4331e22005f0ee8f6b4f1b98c8b151597e0f9d9cf8cd",
+      "git_blob": "5f35003333c67bf0a4bab19421ccbbeee89f515f",
+      "fits_checksums": [
+        "FCSGGBRGFBRGFBRG",
+        "8aT89VT78ZT78ZT7",
+        "cpCDfm9BcmCBcm9B"
+      ]
+    },
+    {
+      "product": "tess2018206045859-s0001-0000000092873799-0120-s_lc.fits",
+      "tic": 92873799,
+      "sector": 1,
+      "camera": 1,
+      "ccd": 4,
+      "data_release": 1,
+      "procver": "spoc-3.3.36-20180925",
+      "rows": 20076,
+      "bytes": 2039040,
+      "sha256": "65d4073e2b6e8d85b20b67feb7bb199756b3db0643869a2bf8062288620fa74e",
+      "git_blob": "d1613770f0a160ebcc207cae82c47dbec632e9f6",
+      "fits_checksums": [
+        "9CQOHCPL9CPLECPL",
+        "SaEHVZCFSaCFSYCF",
+        "knAFln2Ckn9Ckn9C"
+      ]
+    },
+    {
+      "product": "tess2018206045859-s0001-0000000389363695-0120-s_lc.fits",
+      "tic": 389363695,
+      "sector": 1,
+      "camera": 4,
+      "ccd": 2,
+      "data_release": 1,
+      "procver": "spoc-3.3.36-20180925",
+      "rows": 20076,
+      "bytes": 2039040,
+      "sha256": "1f96768b5e70c7569c25039805146b6c086e1f39c9befbe230e146a90745d659",
+      "git_blob": "943fd8b62a287d0c55a3585f364713ab520dba63",
+      "fits_checksums": [
+        "IILWIFIUIFIUIFIU",
+        "XBXeY9VbXAVbX7Vb",
+        "G69ZI67XG67XG67X"
+      ]
+    },
+    {
+      "product": "tess2018349182459-s0006-0000000219423316-0126-s_lc.fits",
+      "tic": 219423316,
+      "sector": 6,
+      "camera": 3,
+      "ccd": 3,
+      "data_release": 8,
+      "procver": "spoc-3.3.57-20190215",
+      "rows": 15678,
+      "bytes": 1598400,
+      "sha256": "98753ffbfcff73d874edcfc774741f1425e60cbc019eea27083ad127058139f2",
+      "git_blob": "3f944fd6359da8a75ce8b4cd037608d7ca7e6169",
+      "fits_checksums": [
+        "LTfiMTZZLTffLTZZ",
+        "GkUAIjS8GjSAGjS7",
+        "5DmhAClh5ClhAClh"
+      ]
+    },
+    {
+      "product": "tess2019112060037-s0011-0000000425064757-0143-s_lc.fits",
+      "tic": 425064757,
+      "sector": 11,
+      "camera": 4,
+      "ccd": 1,
+      "data_release": 16,
+      "procver": "spoc-3.3.70-20190529",
+      "rows": 19527,
+      "bytes": 1984320,
+      "sha256": "95ffb23f1e0b8333788ef556d8d2ec0a651d1dec984ee13b8af63015d34e8f15",
+      "git_blob": "d7c62c50e9613b1e97373506a4496d669a4df52a",
+      "fits_checksums": [
+        "DMfKFKZKDKfKDKZK",
+        "cUdRdSZRcSbRcSZR",
+        "j55Qm53Pj53Pj53P"
+      ]
+    },
+    {
+      "product": "tess2019169103026-s0013-0000000143699381-0146-s_lc.fits",
+      "tic": 143699381,
+      "sector": 13,
+      "camera": 1,
+      "ccd": 2,
+      "data_release": 18,
+      "procver": "spoc-3.3.75-20190724",
+      "rows": 20479,
+      "bytes": 2079360,
+      "sha256": "58104ddcef3831daf59c247a2f8f036fd35c548c8074a62c880e5aa7ef99447e",
+      "git_blob": "07ae63b5986a07ddeb9bffe40494bac655c6a5c2",
+      "fits_checksums": [
+        "E7ZAG7W6E7WAE7W3",
+        "3QGAAPE43PE9APE9",
+        "AG6TA93RAG3RA93R"
+      ]
+    }
+  ]
+}

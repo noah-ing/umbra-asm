@@ -23,6 +23,7 @@
     <a href="#sky" data-view="sky"><span>02</span>Star atlas</a>
     <a href="#kepler" data-view="kepler"><span>03</span>Kepler</a>
     <a href="#hubble" data-view="hubble"><span>04</span>Hubble</a>
+    <a href="#tess" data-view="tess"><span>05</span>TESS</a>
   </nav>
   <a class="source" href="https://github.com/noah-ing/umbra-asm" target="_blank" rel="noopener">GitHub ↗</a>
 </header>
@@ -207,6 +208,53 @@
     <a class="ref" href="__HOME__/blob/main/docs/event.md">Hubble observations &amp; fit ↗</a>
   </aside>
 </section>
+<section class="layout" id="tess" hidden aria-label="TESS stellar flares">
+  <div>
+    <div id="starPlate" class="screen">
+      <img id="dwarf" alt="">
+      <div id="glow"></div>
+      <div id="monitor">
+        <div id="ticName" class="tag"></div>
+        <div id="rise"></div>
+        <span class="mono">from median</span>
+        <div id="instant" class="mono"></div>
+      </div>
+      <span id="illustrated" class="tag">Illustration</span>
+    </div>
+    <div class="bar" id="pulseControl">
+      <button id="pulsePlay" class="main">Play</button>
+      <input id="sample" type="range" min="0" max="24" step="1" value="12" aria-label="Sample time relative to the selected peak">
+      <button id="flipTime" aria-pressed="false">Reverse time</button>
+    </div>
+    <div id="eventPicks" class="seg" role="group" aria-label="Select a brightening by rank"></div>
+    <div class="chartTitle"><b id="pulseCaption">Light around the peak</b><span class="mono">min / %</span></div>
+    <canvas class="graph" id="pulsePlot" aria-label="Measured light and both fitted pulses. Use the slider to inspect readings."></canvas>
+    <p class="note" id="pulseKey"><span class="peach">Orange</span> rises quickly and fades slowly. <span class="ice">Blue</span> does the opposite. White points are measurements. Hollow points lack a partner across the peak.</p>
+    <div class="chartTitle"><b id="sectorTitle"></b><span id="sectorLength" class="mono"></span></div>
+    <canvas class="graph" id="sector" aria-label="The full photometric record with the five selected windows. Select a marked peak to inspect it."></canvas>
+  </div>
+  <aside>
+    <div class="label" id="ticLabel"></div>
+    <h2>Which way does time run?</h2>
+    <p>Stellar flares can rise in minutes and fade much more slowly. Can a computer spot the difference if you play a record backwards?</p>
+    <div class="bigResult" role="status"><strong id="vote"></strong><span id="verdict" class="tag"></span></div>
+    <p id="tally"></p>
+    <dl id="pulseResult"></dl>
+    <h3 id="pulseName"></h3>
+    <p id="pulseNote"></p>
+    <p class="note" id="pulseLimit"></p>
+    <a id="ticAtlas" class="ref" href="#sky-tess">Locate in atlas →</a><br>
+    <a class="ref" href="__HOME__/blob/main/docs/pulse.md">Assembly, data &amp; controls ↗</a>
+    <div id="scanTess">
+      <h3>Try another star</h3>
+      <p>Open a two-minute TESS SPOC light curve. The FITS file stays on this device.</p>
+      <input type="file" id="tessFile" accept=".fits,.fit" aria-label="Open a two-minute TESS light curve">
+      <p class="note" id="tessStatus" role="status"></p>
+      <button id="tessReset" hidden>Return to LP 310-34</button>
+    </div>
+  </aside>
+</section>
+
 <footer>
   <span class="mono">UMBRA &nbsp;/&nbsp; x86-64 assembly</span>
   <a href="#prediction" id="caseLink">Kepler-10 experiment →</a>

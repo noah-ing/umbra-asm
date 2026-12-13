@@ -71,7 +71,7 @@ const Fits = (() => {
     return fields;
   }
 
-  function read(buffer) {
+  function read(buffer, {twoMinute=false}={}) {
     if (!(buffer instanceof ArrayBuffer)) fail('Expected a FITS file as an ArrayBuffer.');
     if (buffer.byteLength > maxBytes) fail('The FITS file exceeds 128 MiB.');
     const bytes = new Uint8Array(buffer), view = new DataView(buffer);
@@ -115,7 +115,14 @@ const Fits = (() => {
     const quality = getter(fields.SAP_QUALITY || fields.QUALITY);
     const cadence = number(h.TIMEDEL ?? '0');
     if (!Number.isFinite(cadence) || cadence < 0 || (h.TIMEDEL && !cadence)) fail('Invalid cadence in the FITS header.');
-    const bin = Math.min(raw, Math.max(1, Math.ceil(raw/8192), cadence ? Math.round(5/1440/cadence) : 1));
+    if (twoMinute) {
+      if (!tess || !fields.QUALITY || !/^spoc-/i.test(primary.PROCVER || h.PROCVER || '')) {
+        fail('Choose a TESS SPOC light curve with two-minute exposures.');
+      }
+      if (Math.abs(cadence*86400-120) > 0.1) fail('Expected a two-minute TESS cadence (120 s).');
+      if (raw > 32768) fail('Choose a single sector with at most 32,768 raw samples.');
+    }
+    const bin = twoMinute ? 1 : Math.min(raw, Math.max(1, Math.ceil(raw/8192), cadence ? Math.round(5/1440/cadence) : 1));
     const all = new Float64Array(raw), rows = [];
     let valid = 0, last = -Infinity, firstGood;
     for (let a=0; a<raw; a+=bin) {
@@ -132,6 +139,15 @@ const Fits = (() => {
       }
       if (!gap && n > bin/2) rows.push([sumT/n, sumF/n]);
     }
+    if (twoMinute) {
+      // One row per good sample, bounded by the raw count. Gaps are allowed.
+      if (valid < 32) fail('Need at least 32 good two-minute samples.');
+      let shortest = Infinity;
+      for (let i=1; i<valid; i++) shortest = Math.min(shortest, (rows[i][0]-rows[i-1][0])*86400);
+      // Barycentric correction shifts the observed cadence slightly.
+      if (shortest < 119.9) fail('Two-minute samples overlap. Check the time stamps.');
+      if (shortest > 120.1) fail('No adjacent two-minute samples after quality filtering.');
+    }
     if (!rows.length) fail('No usable bins after filtering quality flags and nonpositive or missing flux.');
     const sorted = all.subarray(0,valid).sort();
     const mid = valid >> 1;
@@ -141,6 +157,7 @@ const Fits = (() => {
       row[0] -= origin;
       row[1] /= median;
       if (!Number.isFinite(row[0]) || !Number.isFinite(row[1]) || row[1] <= 0) fail('Invalid time or flux range.');
+      if (twoMinute && row[1] > 1000) fail('Flux exceeds 1,000 times the median.');
     }
     return {rows,origin,firstGood,target,mission,quarter,raw,valid,bin,median,bjdRef,cadence};
   }

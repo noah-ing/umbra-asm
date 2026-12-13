@@ -56,12 +56,16 @@ node tests/fits.mjs build/fits
 
 The last command compares every output point for [HAT-P-7 Q0](../data/hat-p-7.json) and [Kepler-10 Q1](../data/kepler-10.json) with the independent Python extracts. It checks all three quarters of [Kepler-90](../data/kepler-90i.json) for retained counts and verifies every point in the published-ephemeris windows. The five original files come from NASA Ames via MAST. NASA’s Science Mission Directorate funded Kepler.
 
+## Two-minute TESS mode
+
+The [TESS instrument](pulse.md) uses `Fits.read(buffer,{twoMinute:true})`. This preserves each usable measurement and requires a SPOC version header, TESS identity, a QUALITY column and a nominal cadence of 120 ± 0.1 seconds. The shortest retained separation must also be within that tolerance. It accepts at most 32,768 input rows, at least 32 good ones and normalized flux up to 1,000. Very sparse records can fail the adjacent-sample requirement. The default reader used by the planet search still groups short cadences.
+
 ## Check one real TESS file
 
 [Mas-Buitrago et al. (2025)](https://www.aanda.org/articles/aa/pdf/2025/03/aa52387-24.pdf) studied the flaring M dwarf LP 310-34 (TIC 461654150). Their [research archive](https://github.com/pedromasb/flaring-MDwarfs) includes a NASA Ames two-minute SPOC light curve from sector 20. Of 18,954 original measurements, 16,552 pass the quality and flux filters. The reader retains 5,545 six-minute groups spanning 26.32 days. This test checks the data conversion. Stellar activity can also produce signals in a search for transits.
 
 ```sh
-mkdir -p build
+make wasm
 curl -fL 'https://raw.githubusercontent.com/pedromasb/flaring-MDwarfs/aa8d44599809b63d2df871da5664368a5e59ea77/data/TESS/tess2019357164649-s0020-0000000461654150-0165-s_lc.fits' -o build/tess20.fits
 node tests/tess.mjs build/tess20.fits
 ```

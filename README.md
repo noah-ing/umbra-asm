@@ -24,7 +24,13 @@ Together those three events suggest a period of **45.289 days**. The [prediction
 
 [**Watch Two Predictions**](https://noah-ing.github.io/umbra-asm/two-predictions.mp4) · 48 seconds, portrait, with sound. The points are Kepler measurements. A [10,496-byte assembly program](src/sun.s) draws the star. The five measured drops set the volume of the bells.
 
-## Four things to try
+## Which way does time run?
+
+[Play the light of LP 310-34 backwards](https://noah-ing.github.io/umbra-asm/#tess). One **359-byte assembly function** fits a fast rise and a slow fade, then the same curve in reverse. Both fits share a loop. Four of five events point in one direction. Pick the fourth to see where the model gets confused.
+
+[How it works](docs/pulse.md) · [Nine more stars](docs/protocol.md) · [Scan your own two-minute TESS files](tools/pulse.mjs)
+
+## Five instruments
 
 | Instrument | Try this | Under the hood |
 | --- | --- | --- |
@@ -32,6 +38,7 @@ Together those three events suggest a period of **45.289 days**. The [prediction
 | [Star atlas](https://noah-ing.github.io/umbra-asm/#sky) | Align Betelgeuse with a simulated lens. Watch its two images meet in a ring. | [4,989 real catalog stars](docs/atlas.md) |
 | [Kepler](https://noah-ing.github.io/umbra-asm/#kepler) | Search two stars, [stack 14 transits](https://noah-ing.github.io/umbra-asm/#kepler-90i) at published times or [open a FITS file](https://noah-ing.github.io/umbra-asm/#open). | [Box search](docs/transits.md) and [isolation forest](docs/outliers.md) |
 | [Hubble](https://noah-ing.github.io/umbra-asm/#hubble) | Compare visits 1 and 3. The star fades as its apparent displacement grows. | [An 11-year microlensing record](docs/event.md) |
+| [TESS](https://noah-ing.github.io/umbra-asm/#tess) | Reverse time, follow a flash, or open a two-minute TESS record. | [Paired pulse fits](docs/pulse.md) |
 
 The browser edition runs on the device. To use it without a connection, unzip the [offline edition](https://noah-ing.github.io/umbra-asm/UMBRA-02.zip) and open the HTML file. It includes the observations, assembly kernels and soundtrack. On a phone, the hosted version is easiest.
 
@@ -70,7 +77,7 @@ node tools/batch.mjs data/kepler-10.csv data/hat-p-7.csv > runs.jsonl
 node tests/clock.mjs kepler-10-q2
 ```
 
-[The translator](tools/lift.py) reads a small subset of GNU Intel-syntax assembly. It emits WebAssembly for [photon transport](src/optics.s), the [period search](src/transit.s) and [tree traversal](src/forest.s). JavaScript handles the instruments, file parsing, search schedule, tree training and plotting. The browser plays an AAC recording of the assembly score. [Input formats](docs/input.md) · [Batch runner](docs/batch.md)
+[The translator](tools/lift.py) reads a small subset of GNU Intel-syntax assembly. It emits WebAssembly for [photon transport](src/optics.s), the [period search](src/transit.s), [tree traversal](src/forest.s) and [pulse fitting](src/pulse.s). JavaScript handles the instruments, file parsing, search schedule, tree training and plotting. The browser plays an AAC recording of the assembly score. [Input formats](docs/input.md) · [Batch runner](docs/batch.md)
 
 ### Verify it or render the films
 
@@ -86,6 +93,6 @@ The 48-second master traces **33,973,862,400 rays**. It takes a while. [The rend
 
 For the portrait film, follow the [build notes](docs/films.md) and run `make replay`. Only this optional compositor needs a Node package and local fonts.
 
-Tests compare 364,662 native and browser pixels, 28,583 trial fits and 9,661 anomaly windows. Independent orbit checks use both Runge–Kutta integration and quadrature. The executable sizes above are complete stripped ELF files from GNU binutils 2.44. The input data, viewer, score and images are separate.
+Tests compare 364,662 native and browser pixels, 28,583 trial fits and 9,661 anomaly windows. Independent orbit checks use both Runge–Kutta integration and quadrature. The two executable sizes at the top are complete stripped ELF files from GNU binutils 2.44. The pulse size counts the function’s instructions only. The input data, viewer, score and images are separate.
 
 The camera models a thin disk around a non-spinning black hole. The emission colors, gas texture and procedural background are artistic. Kepler and Hubble measurements are credited in the linked methods. [Catalog sources and license notices](data/STAR-DATA.md) · [Original 5,112-byte version](https://github.com/noah-ing/umbra-asm/tree/3775bb605aae78a5d573669cc5d9de9674d0cfd9)

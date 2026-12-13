@@ -183,3 +183,58 @@ footer .mono,footer a{font-size:11px}
 #toSky{padding:9px 0 2px}
 #filmBar #filmSound{min-width:64px}
 @media(max-width:460px){#save:disabled svg{display:none}#save:disabled span{display:inline}}
+
+/* The photograph-like plate comes from src/sun.s. Only the luminosity
+   cue responds to the measured flux. No flare position is implied. */
+#starPlate{aspect-ratio:auto;height:clamp(216px,18vw,313px);isolation:isolate;--gain:1;background:#040506}
+#dwarf,#glow{position:absolute;right:-28%;width:87%;height:auto;aspect-ratio:1;top:68%;transform:translateY(-50%);pointer-events:none}
+#dwarf{filter:saturate(1.25) hue-rotate(-19deg);opacity:var(--gain)}
+#glow{background:radial-gradient(circle,#ffa2765e 13%,#ff650f35 42%,#ff5e1638 58%,#ff440b10 64%,transparent 70%);mix-blend-mode:screen;opacity:var(--glow)}
+#monitor{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-left:5%;background:linear-gradient(90deg,#050506 2%,#05050699 29%,transparent 57%);overflow:hidden;flex-direction:column}
+#monitor .mono{color:#c5c0b7}
+#instant{margin-top:23px}
+#ticName{color:#ff9b6a;margin-bottom:11px;font-size:12px;letter-spacing:1.6px;max-width:47%;overflow-wrap:anywhere}
+#rise{font:bold clamp(40px,4.35vw,80px)/1.05 Helvetica,Arial,sans-serif;letter-spacing:-.062em;color:#fff6e8;font-variant-numeric:tabular-nums;margin-bottom:4px}
+#illustrated{position:absolute;right:14px;bottom:11px;font-size:10px;letter-spacing:1.4px;color:#fff4dd;text-shadow:0 1px 5px #190505,0 0 14px #1c0808}
+#pulsePlay{min-width:70px}
+#sample{flex:1;min-width:0}
+#pulseControl{gap:16px}
+#eventPicks{display:flex;width:100%}
+#eventPicks button{flex:1;padding-inline:4px}
+#sector{height:clamp(160px,12vw,217px);cursor:crosshair}
+#pulsePlot{height:clamp(203px,15vw,260px);cursor:crosshair}
+#pulseKey{margin-top:9px}
+.peach{color:#ff935f}.ice{color:var(--read)}
+#scanTess{border-top:1px solid var(--line);margin-top:15px;padding-top:15px}
+#tessStatus{color:#ffbd96}
+#tessReset{margin-top:13px}
+@media(max-width:1120px){
+  nav{gap:18px}
+  #pulseControl{gap:10px}
+}
+@media(max-width:960px){
+  nav a span{display:none}
+  nav{gap:15px}
+}
+@media(max-width:680px){
+  nav{gap:0}
+  #starPlate{height:193px;margin-top:-15px}
+  #pulseControl{gap:9px}
+  #ticName{font-size:11px;letter-spacing:1px}
+  #rise{font-size:clamp(34px,9.3vw,54px)}
+  #pulsePlay{min-width:58px}
+  #pulseControl button{font-size:11px;min-height:42px;padding:8px 10px}
+  #illustrated{font-size:9px;right:11px}
+  #pulseKey{font-size:12px}
+  #eventPicks button{font-size:12px}
+  #instant{font-size:11px;margin-top:19px}
+}
+@media(max-width:420px){
+  nav a{font-size:13px;padding-inline:1px}
+  #starPlate{height:174px}
+  #eventPicks button{font-size:11px}
+}
+@media(max-width:340px){
+  nav a{font-size:12px}
+  #eventPicks button{font-size:10px}
+}

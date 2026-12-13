@@ -67,8 +67,8 @@ function reportError(error){
 }
 function boot(){
   const optics=new WebAssembly.Module(decode('optics'));
-  const panels={camera:()=>Camera(optics),sky:()=>Sky(optics),kepler:Kepler,hubble:Hubble,prediction:Recovery};
-  const instruments={},ids=['camera','sky','kepler','hubble'],names=['Camera','Star atlas','Kepler','Hubble'];
+  const panels={camera:()=>Camera(optics),sky:()=>Sky(optics),kepler:Kepler,hubble:Hubble,prediction:Recovery,tess:Tess};
+  const instruments={},ids=['camera','sky','kepler','hubble','tess'],names=['Camera','Star atlas','Kepler','Hubble','TESS'];
   let active;
   const nav=document.querySelectorAll('nav a');
   function route(){
