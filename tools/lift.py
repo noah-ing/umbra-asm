@@ -115,7 +115,7 @@ def branches(code, labels):
     return loops, blocks, targets
 
 
-def lift(code, labels, slots, funcs):
+def lift(code, labels, slots, funcs, memory=None):
     def address(arg):
         ref = re.fullmatch(r'(?:dword\s+ptr\s*)?\[\s*rip\s*\+\s*([.\w]+)\s*\]', arg, re.I)
         return slots[ref[1] if ref else arg]
@@ -128,6 +128,9 @@ def lift(code, labels, slots, funcs):
     def load(arg, kind):
         if kind == I and re.match(r'[+\-]?\d', arg):
             return iconst(int(arg, 0))
+        if memory and arg.startswith('[rdi+'):
+            index, offset = memory(arg)
+            return index + (b'\x2a' if kind == F else b'\x28') + offset
         idx, typ = address(arg)
         return b'\x23' + idx + cast(typ, kind)
 
@@ -181,6 +184,11 @@ def lift(code, labels, slots, funcs):
                     body += load(src, I) + b'\xb2' + store(dst, F)
                 elif op == 'movd':
                     body += load(src, I) + store(dst, I)
+                elif memory and op in ('movss', 'mov') and dst.startswith('[rdi+'):
+                    index, offset = memory(dst)
+                    kind = F if op == 'movss' else I
+                    body += index + load(src, kind)
+                    body += (b'\x38' if kind == F else b'\x36') + offset
                 elif op in INTEGER or op in FLOAT:
                     kind, table = (I, INTEGER) if op in INTEGER else (F, FLOAT)
                     if op not in ('mov', 'movss', 'sqrtss'):
@@ -199,6 +207,9 @@ def module(src):
     data, functions = parse(src)
     cells = {r: (I, iconst(0)) for r in 'eax ebx ecx edx esi edi r8d r9d r10d r11d'.split()}
     cells.update({f'xmm{i}': (F, b'\x43\0\0\0\0') for i in range(16)})
+    # Match the two final image offsets in the native PPM driver.
+    for name in ('probe_panx', 'probe_pany'):
+        data[name] = (F, b'\x43\0\0\0\0')
     cells.update(data)
     slots = {key: (uint(i), typ) for i, (key, (typ, _)) in enumerate(cells.items())}
     funcs = {key: uint(i) for i, key in enumerate(functions)}
@@ -221,6 +232,8 @@ def module(src):
     inc = iconst(1) + b'\x6a'
     u = x + twice + inc + w + b'\x6b\xb2' + h + b'\xb2\x95'
     v = h + y + twice + inc + b'\x6b\xb2' + h + b'\xb2\x95'
+    u += b'\x23' + slots['probe_panx'][0] + b'\x93'
+    v += b'\x23' + slots['probe_pany'][0] + b'\x93'
     offset = y + w + b'\x6c' + x + b'\x6a' + iconst(2) + b'\x74'
     bodies.append(
         b'\x01\x01' + I +                           # one local, x
