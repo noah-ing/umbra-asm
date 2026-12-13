@@ -20,6 +20,10 @@ Together those three events suggest a period of **45.289 days**. The [prediction
 
 [Try the half-period alternative, then reveal Q2.](https://noah-ing.github.io/umbra-asm/#prediction) This is a recovery of the known planet Kepler-10 c. The [full result](docs/recovery.md) covers the assumptions, missing samples, data sources and limitations of this archival test.
 
+[![Four frames from Two Predictions, from the first dip to both test windows](art/two-predictions.jpg)](https://noah-ing.github.io/umbra-asm/two-predictions.mp4)
+
+[**Watch Two Predictions**](https://noah-ing.github.io/umbra-asm/two-predictions.mp4) · 48 seconds, portrait, with sound. The points are Kepler measurements. A [10,496-byte assembly program](src/sun.s) draws the star. The five measured drops set the volume of the bells.
+
 ## Four things to try
 
 | Instrument | Try this | Under the hood |
@@ -40,9 +44,10 @@ make native
 ./build/umbra 1920 1200 10 14 -15 1 > first.ppm
 ./build/survey < data/kepler-10.csv
 ./build/score > score.s16le
+./build/sun > star.ppm
 ```
 
-All three programs are freestanding. The [camera](src/main.s) writes P6 PPM, the [scanner](docs/survey.md) writes JSON and the [synthesizer](src/score.s) writes 48 kHz signed 16-bit little-endian stereo PCM. Use `magick first.ppm first.png` to convert the picture with ImageMagick.
+All four programs are freestanding. The [camera](src/main.s) and the [stellar renderer](docs/sun.md) write P6 PPM, the [scanner](docs/survey.md) writes JSON and the [synthesizer](src/score.s) writes 48 kHz signed 16-bit little-endian stereo PCM. Use `magick first.ppm first.png` to convert the picture with ImageMagick.
 
 The camera takes width and height, followed by as many of the optional arguments as you want. With no arguments it renders the default view.
 
@@ -67,7 +72,7 @@ node tests/clock.mjs kepler-10-q2
 
 [The translator](tools/lift.py) reads a small subset of GNU Intel-syntax assembly. It emits WebAssembly for [photon transport](src/optics.s), the [period search](src/transit.s) and [tree traversal](src/forest.s). JavaScript handles the instruments, file parsing, search schedule, tree training and plotting. The browser plays an AAC recording of the assembly score. [Input formats](docs/input.md) · [Batch runner](docs/batch.md)
 
-### Verify it or render the film
+### Verify it or render the films
 
 ```sh
 make check    # Linux x86-64, GNU tools, Python and Node
@@ -78,6 +83,8 @@ make master   # 3840 × 1920, four rays per output pixel
 ```
 
 The 48-second master traces **33,973,862,400 rays**. It takes a while. [The renderer](tools/cinema.py) saves completed three-second reels under a hash of the executable and camera script. Rerun the same command to resume. The final movie is in `build/UMBRA-master.mp4`.
+
+For the portrait film, follow the [build notes](docs/films.md) and run `make replay`. Only this optional compositor needs a Node package and local fonts.
 
 Tests compare 364,662 native and browser pixels, 28,583 trial fits and 9,661 anomaly windows. Independent orbit checks use both Runge–Kutta integration and quadrature. The executable sizes above are complete stripped ELF files from GNU binutils 2.44. The input data, viewer, score and images are separate.
 

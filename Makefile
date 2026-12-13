@@ -1,7 +1,7 @@
 .PHONY: all native wasm web offline score check sweep clean film master preview
 .DELETE_ON_ERROR:
 all: native web
-native: build/umbra build/survey build/score
+native: build/umbra build/survey build/score build/sun
 wasm: build/optics.wasm build/transit.wasm build/forest.wasm
 web: docs/index.html
 offline: build/UMBRA-02.html docs/UMBRA-02.zip
@@ -48,8 +48,9 @@ build/%-native.o: tests/%-native.s | build
 build/%-native: build/%-native.o build/%.o
 	$(LD) -s -z noexecstack -o $@ $^
 
-check: all score build/transit-native build/forest-native
+check: all score cue build/sun.ppm build/transit-native build/forest-native
 	python3 tools/coefficients.py
+	python3 tests/sun.py build/sun.ppm
 	python3 tools/fit_event.py | cmp - data/event.json
 	echo 'f123581bc64b389c8cca3b66d35f73c9b07ff9347f8a659da6079c881a1f7229  build/score.s16le' | sha256sum -c -
 	node tests/check.mjs
@@ -62,10 +63,12 @@ check: all score build/transit-native build/forest-native
 	node tests/batch.mjs
 	node tests/recovery.mjs
 	node tests/viewer.mjs
+	node tests/replay.mjs
 
 sweep: check
 	node tests/orbits.mjs --sweep
 	node tests/forest.mjs --sweep
+	node tests/robustness.mjs --omit
 
 # Each print resumes at a three-second boundary if interrupted.
 preview film master: build/umbra build/score.s16le
@@ -76,4 +79,35 @@ preview film master: build/umbra build/score.s16le
 
 # Keep expensive motion-picture reels. Their names include the renderer hash.
 clean:
-	rm -f build/*.o build/*.wasm build/*-native build/umbra build/survey build/score build/*.s16le build/UMBRA-02.html
+	rm -f build/*.o build/*.wasm build/*-native build/umbra build/survey build/score build/sun build/sun.ppm build/replay build/*.s16le build/UMBRA-02.html
+
+.PHONY: cue
+cue: build/replay.s16le
+
+build/replay.o: src/score.s src/replay.inc | build
+	$(AS) --64 --defsym REPLAY=1 -I src -o $@ $<
+
+build/replay: build/replay.o
+	$(LD) -s -z noexecstack -o $@ $^
+
+build/replay.s16le: build/replay
+	$< > $@
+
+.PHONY: replay
+replay: build/UMBRA-10.mp4
+
+build/sun: build/sun.o
+	$(LD) -s -z noexecstack -o $@ $^
+
+build/sun.ppm: build/sun
+	$< > $@
+
+# Optional portrait short. The core and browser builds do not need Canvas.
+build/UMBRA-10.mp4: build/sun.ppm build/replay.s16le $(MODULES) tools/replay.cjs $(SOURCES)
+	node tools/replay.cjs | ffmpeg -v error -y -f rawvideo -pix_fmt rgba \
+	  -framerate 24 -s 1080x1920 -i - -f s16le -ar 48000 -ac 2 -i build/replay.s16le \
+	  -filter_threads 1 -vf scale=in_range=full:out_range=limited:out_color_matrix=bt709 \
+	  -c:v libx264 -pix_fmt yuv420p -crf 16 -preset medium -threads 2 \
+	  -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:a aac -b:a 192k \
+	  -metadata title='Two Predictions' -movflags +faststart $@
+	test "$$(ffprobe -v error -select_streams v -show_entries stream=nb_frames -of csv=p=0 $@)" = 1152

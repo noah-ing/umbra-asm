@@ -47,6 +47,6 @@ node tests/forest.mjs --sweep
 The replay script verifies the SHA-256 of each [public Kepler mission file](https://registry.opendata.aws/mast-kepler/) before extracting measurements. A silent comparison means the files match byte for byte.
 
 ```sh
-python3 tools/kepler90.py --download --fits build/raw --out build/replay
-cmp data/kepler-90i.json build/replay/kepler-90i.json
+python3 tools/kepler90.py --download --fits build/raw --out build/extracts
+cmp data/kepler-90i.json build/extracts/kepler-90i.json
 ```

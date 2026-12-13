@@ -97,10 +97,15 @@ function Camera(module){
     pool.forEach((worker,i)=>worker.postMessage({id,w,h,options:frameOpts,
       start:Math.floor(i*h/pool.length),end:Math.floor((i+1)*h/pool.length)}));
   }
+  function plateRatio(){
+    // Integer CSS sizes would crop a row on some fractional-width displays.
+    const {width,height}=plate.getBoundingClientRect();
+    return height>0&&width>0 ? Math.round(width/height*100)/100 : 1.6;
+  }
   function refresh(){
     clearTimeout(detail);
     if(!active)return;
-    ratio=film?2:plate.clientWidth/Math.max(1,plate.clientHeight);
+    ratio=film?2:plateRatio();
     inspect(tune());request(pool.length?512:320);
     if(!playing)detail=setTimeout(()=>request(pool.length?1600:960),170);
   }
@@ -145,7 +150,7 @@ function Camera(module){
     $('filmBar').hidden=!value;$('near').hidden=value;
     plate.classList.toggle('cinema',value);
     if(value&&track.readyState)track.currentTime=0;
-    ratio=value?2:plate.clientWidth/Math.max(1,plate.clientHeight);
+    ratio=value?2:plateRatio();
     play(run);if(run)refresh();
   }
   function readings(){
@@ -164,7 +169,7 @@ function Camera(module){
     const phi=k.probe_angle.value,hits=k.probe_hits.value;
     const color=[ink,warm,cold][end];
     note('end',['Step limit','Captured','Escaped'][end]);$('dot').style.color=color;
-    note('coords',Math.round(x*100)+'% , '+Math.round(y*100)+'%');
+    note('coords',Math.round(x*100)+'%, '+Math.round(y*100)+'%');
     readout('rayData',[
       ['Impact parameter',b.toFixed(5)+' Rₛ'],
       ['Closest approach',peak?(1/peak).toFixed(3)+' Rₛ':'—'],

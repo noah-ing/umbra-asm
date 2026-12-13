@@ -46,6 +46,16 @@ BKJD is BJD in TDB minus 2,454,833 days. For each frozen prediction, compare the
 
 The comparison places a window at each eligible Q2 sample time. Predicted centers need not coincide with any sample. Neighboring windows share data and the record contains correlated variability. The counts describe ranks. Multiplying their fractions would give a misleading false-alarm estimate. A periodic dip by itself does not establish a planet’s nature. Independent observations, instrument checks and astrophysical validation matter.
 
+## How much does one reading matter?
+
+After the reveal we ran the [sensitivity checks](../tests/robustness.mjs) below. They reuse the search and tree kernels with separate code for reading the files, estimating the period and measuring the dips.
+
+The original FITS precision shifts two fitted centers one 29-minute sample earlier. A nearby short-period trial wins a near tie and changes the mask. The refit gives **45.291 days** and **310 and 388 ppm**. The comparison counts stay at 5 and 1. With the original clock held fixed, retaining full precision in Q2 alone changes each drop by less than 0.00013 ppm.
+
+We also shifted each fitted center by a single cadence in either direction and repeated the search after removing one central reading at a time. That makes 6 shifts and 31 omissions on the CSV and 6 shifts and 36 omissions on the FITS files. The FITS refit puts a wider window on one of the training events. In all 79 checks, both predicted windows retained enough measurements, and at most 8 of 3,260 comparison windows were as deep. These local perturbations do not give formal error bars. They also share most of their observations with the original test.
+
+Use `node tests/robustness.mjs --omit` for the CSV tests. After fetching the three files below, `node tests/robustness.mjs build/raw --omit` adds the FITS tests.
+
 ## Data trail
 
 NASA Ames supplied the Kepler mission data via MAST. NASA’s Science Mission Directorate funded the mission. Each metadata record includes the source links, processing choices and hashes of both the input file and the reduced CSV.
@@ -56,10 +66,10 @@ NASA Ames supplied the Kepler mission data via MAST. NASA’s Science Mission Di
 The included extracts suffice for all tests. To verify their generation against pinned upstream bytes in a separate directory, run
 
 ```sh
-python3 tools/kepler.py --download --fits build/raw --out build/replay
-python3 tools/extended.py --download --fits build/raw --out build/replay
-python3 tools/holdout.py --download --fits build/raw --out build/replay
+python3 tools/kepler.py --download --fits build/raw --out build/extracts
+python3 tools/extended.py --download --fits build/raw --out build/extracts
+python3 tools/holdout.py --download --fits build/raw --out build/extracts
 for file in kepler-10 kepler-10-q6 kepler-10-q2; do
-  cmp "data/$file.csv" "build/replay/$file.csv"
+  cmp "data/$file.csv" "build/extracts/$file.csv"
 done
 ```

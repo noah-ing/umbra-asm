@@ -49,3 +49,30 @@ FFmpeg can put the raw sound in a lossless FLAC container.
 ```sh
 ffmpeg -f s16le -ar 48000 -ac 2 -i build/score.s16le -c:a flac build/five-transits.flac
 ```
+
+## Two Predictions
+
+At 21 seconds, ten wooden taps count the ten orbits separating the first and last events used to set the [Kepler-10 clock](prediction.md). Each tap has a higher reply. The music then leaves space for two more events, both in the quarter set aside for testing.
+
+The [alternate score](../src/replay.inc) tunes every note to the period calculated from Q1 and Q6. Raise one cycle per 45.28913603336 days by 28 octaves to get 68.601261 Hz. The other pitches are simple ratios of this frequency. The film sets the timing of five bell strikes, in the order the results appear on screen. The depth in each fixed five-hour window sets the gain of the corresponding strike before panning and mixing. The gain is the rounded depth in parts per million divided by 5,625.
+
+| Film time | Quarter | Cycle | Depth in ppm | Pitch in Hz |
+| ---: | --- | ---: | ---: | ---: |
+| 7 s | Q1 | 0 | 405 | 548.81 |
+| 14 s | Q6 | 9 | 358 | 411.61 |
+| 16 s | Q6 | 10 | 366 | 548.81 |
+| 34 s | Q2 | 1 | 338 | 411.61 |
+| 38 s | Q2 | 2 | 374 | 548.81 |
+
+To render the second track and verify both scores, first build *Five Transits* as above. Then run
+
+```sh
+as --64 --defsym REPLAY=1 -I src -o build/replay.o src/score.s
+ld -s -z noexecstack -o build/replay build/replay.o
+build/replay > build/replay.s16le
+node tests/replay.mjs
+```
+
+The [test](../tests/replay.mjs) recomputes the depths from the shipped photometry. It also rebuilds the music with each Q2 depth set to zero in turn. Every preceding sample must remain byte-for-byte identical, and the waveform must change within five milliseconds of the corresponding strike.
+
+The SHA-256 for the second track is `67744255428b32afd7b530e5ecdf298d13033836f84795cfd1e89e74bb854d61`.

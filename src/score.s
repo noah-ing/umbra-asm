@@ -4,6 +4,7 @@
 # GNU as for x86-64 Linux. No samples, libraries or files as inputs.
 #   as --64 -o score.o score.s && ld -s -o score score.o
 #   ./score > score.s16le
+# For Two Predictions add --defsym REPLAY=1 -I src to the assembly step.
 #
 # Five transit centers in Kepler Q0 photometry of HAT-P-7, measured in days
 # from the first binned sample:
@@ -17,6 +18,9 @@
 .intel_syntax noprefix
 .equ rate, 48000
 .equ frames, 48*rate
+.ifdef REPLAY
+.include "replay.inc"
+.else
 .equ tick, 4500                  # eighth of a beat
 .section .rodata
 
@@ -314,6 +318,8 @@ glass:
     .float .059, .023,   .028,   .019
     .float 1.13, 3.2,    2.36,   4.13
 
+.endif
+
 .macro splat name, x
     .balign 16
     \name: .float \x,\x,\x,\x
@@ -379,6 +385,9 @@ bus: .skip frames*8            # interleaved float32, reduced to int16 in place
 .globl _start
 _start:
     ldmxcsr [rip+mxcsr]
+.ifdef REPLAY
+    call .Ltune_replay
+.endif
     lea r15, [rip+score]
     movaps xmm15, [rip+unity]
 .Lnote:
@@ -567,6 +576,7 @@ _start:
 .section .rodata
 # Filtered stereo breath. Each swell opens its filter on the approach.
 .balign 16
+.ifndef REPLAY
 winds:
     .long 0,  6*rate,  2*rate
     .float .009
@@ -581,6 +591,7 @@ winds:
     .long 40*rate,  2*rate,  6*rate
     .float .006
     .long 0,0,0,0
+.endif
 seed: .long 0x361fed7a, 0x19b4c5da, 0, 0
 splat intnorm, 4.656612873e-10
 splat high,    .034

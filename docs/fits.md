@@ -44,17 +44,29 @@ The reader accepts a standard empty primary image followed by a fixed-width `LIG
 node tests/fits.mjs
 ```
 
-This builds a synthetic TESS-style table in memory, exercises quality cuts, nonfinite values, binning and time gaps, and checks rejection of malformed or unsupported inputs. TESS support was checked against the published format and a synthetic fixture. The real-file tests used Kepler products.
+This builds a synthetic TESS-style table in memory, exercises quality cuts, nonfinite values, binning and time gaps, and checks rejection of malformed or unsupported inputs.
 
 For the optional archive comparison, start at the repository root. The first two commands download five pinned Kepler DR25 products and verify their SHA-256 hashes. Both write regenerated data to a temporary build folder.
 
 ```sh
-python3 tools/kepler.py --fits build/fits --out build/replay --download
-python3 tools/kepler90.py --fits build/fits --out build/replay --download
+python3 tools/kepler.py --fits build/fits --out build/extracts --download
+python3 tools/kepler90.py --fits build/fits --out build/extracts --download
 node tests/fits.mjs build/fits
 ```
 
 The last command compares every output point for [HAT-P-7 Q0](../data/hat-p-7.json) and [Kepler-10 Q1](../data/kepler-10.json) with the independent Python extracts. It checks all three quarters of [Kepler-90](../data/kepler-90i.json) for retained counts and verifies every point in the published-ephemeris windows. The five original files come from NASA Ames via MAST. NASA’s Science Mission Directorate funded Kepler.
+
+## Check one real TESS file
+
+[Mas-Buitrago et al. (2025)](https://www.aanda.org/articles/aa/pdf/2025/03/aa52387-24.pdf) studied the flaring M dwarf LP 310-34 (TIC 461654150). Their [research archive](https://github.com/pedromasb/flaring-MDwarfs) includes a NASA Ames two-minute SPOC light curve from sector 20. Of 18,954 original measurements, 16,552 pass the quality and flux filters. The reader retains 5,545 six-minute groups spanning 26.32 days. This test checks the data conversion. Stellar activity can also produce signals in a search for transits.
+
+```sh
+mkdir -p build
+curl -fL 'https://raw.githubusercontent.com/pedromasb/flaring-MDwarfs/aa8d44599809b63d2df871da5664368a5e59ea77/data/TESS/tess2019357164649-s0020-0000000461654150-0165-s_lc.fits' -o build/tess20.fits
+node tests/tess.mjs build/tess20.fits
+```
+
+The [optional test](../tests/tess.mjs) checks the source SHA-256 and a digest of the normalized values against an independent Python extract, rounding elapsed days to eight decimal places and relative flux to nine.
 
 ## Format references
 
