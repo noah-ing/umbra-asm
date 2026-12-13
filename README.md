@@ -34,6 +34,8 @@ Together those three events suggest a period of **45.289 days**. The [prediction
 
 One correct answer was particularly interesting. All five peaks came from nearly the same phase of an eclipsing binary. [Remove those five orbits](https://noah-ing.github.io/umbra-asm/#binary) and the other 77 still show the same rise.
 
+Then we checked two published formulas against the times of 82 primary eclipses. One lands about **114 minutes early**. [Reproduce the timing discrepancy](docs/timing.md) with a single Python command. Its cause is still open.
+
 ## Five instruments
 
 | Instrument | Try this | Under the hood |

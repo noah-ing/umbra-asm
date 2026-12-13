@@ -68,6 +68,7 @@ check: all score cue build/sun.ppm build/transit-native build/forest-native buil
 	node tests/arrow.mjs
 	node tests/nine.mjs
 	node tests/binary.mjs
+	python3 tests/timing.py
 	python3 tools/probe.py listing build/pulse.o | cmp - data/pulse.hex
 	node tests/trace.mjs
 

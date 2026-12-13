@@ -26,6 +26,10 @@ Delete all five cycles from primary center to primary center, removing 943 measu
 
 This explains the aggregate shape without requiring five separate flares. It cannot exclude additional variability superimposed on an eclipse. Both the original score and the four incorrect classifications remain in [the results](nine.md).
 
+### A second question
+
+Do the printed equations predict the primary eclipse at the observed time? A [separate check of 82 primary minima](timing.md) finds a timing discrepancy of about 114 minutes for one published reference epoch. The fold above uses the measured epoch.
+
 ## Reproduce
 
 Use [the nine-file manifest](../data/tess-sample.json) to verify the NASA Ames SPOC release. The flux column in the plotted extract is normalized to its unbinned median and rounded to eight decimal places. The [check](../tests/binary.mjs) matches the five center times and brightnesses to the original full-precision windows.
