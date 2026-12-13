@@ -80,6 +80,7 @@ function Challenge(){
     note('directions',reveal?'The same five windows with both fitted curves. The brighter points are TESS measurements.':
       'Five windows, one star. Look for a sharp rise and a slower fade. Some records run backwards.');
     $('calls').hidden=reveal;$('answer').hidden=!reveal;
+    $('afterNine').hidden=!(done||reveal&&star.tic===425064757);
     $('finish').hidden=done;$('restart').hidden=!done;
     if(reveal){
       note('outcome',(answer?(correct?'Correct':'Missed')+' · ':'')+names(star.orientation));

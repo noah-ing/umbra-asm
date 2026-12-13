@@ -32,6 +32,8 @@ Together those three events suggest a period of **45.289 days**. The [prediction
 
 [**Can you beat the code?**](https://noah-ing.github.io/umbra-asm/#nine) We fixed the rules in Git and ran the test on nine more stars. The program got five right. [See every call](docs/nine.md) or [scan your own two-minute TESS files](docs/pulse.md).
 
+One correct answer was particularly interesting. All five peaks came from nearly the same phase of an eclipsing binary. [Remove those five orbits](https://noah-ing.github.io/umbra-asm/#binary) and the other 77 still show the same rise.
+
 ## Five instruments
 
 | Instrument | Try this | Under the hood |

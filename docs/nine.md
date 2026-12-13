@@ -26,6 +26,10 @@ The sixth target separates the two scoring rules. Three windows favored a fast r
 
 The [control](../tools/arrow.mjs) shuffles each record's brightness values 64 ways at the same timestamps. The primary method got 307 of 576 assignments right and the secondary method got 297. These permutations reuse the same nine records. They do not create 576 independent stars.
 
+## A surprising correct call
+
+The eighth target received five fast-rise votes. [Folding its full record](binary.md) shows a recurring eclipse pattern at the same times. Remove all five selected cycles and the sharp rise remains in 77 other orbits. Time direction and physical interpretation are different questions.
+
 ## What runs in the browser
 
 The [browser extract](../data/windows.json) includes 45 selected windows. Each holds 25 slots in the assigned order. A null marks a missing exposure. The browser reruns [both fits](../src/pulse.s) on those measurements each time it builds the challenge. All 90 gains match the full search. The challenge randomizes the order of the nine targets and keeps each direction assignment fixed. The answer key is local, so it also works offline. There are no accounts, scores sent to a server or tracking scripts.

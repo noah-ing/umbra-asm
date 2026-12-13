@@ -332,3 +332,13 @@ footer .mono,footer a{font-size:11px}
   #listing>div{grid-template-columns:30px 51px 1fr;font-size:11px}
   #traceBits{font-size:10px}
 }
+#binary>div h2{font-size:clamp(27px,2.55vw,40px);letter-spacing:-1px}
+#aaStory{margin-top:9px}
+#exclude{margin-top:14px}
+#afterNine{display:block;color:#ff9b6a}
+#orbitData,#egress{height:clamp(210px,17vw,295px)}
+@media(max-width:680px){
+  #binary>div h2{font-size:clamp(22px,6.3vw,26px)}
+  #aaStory{font-size:14px}
+  #orbitData,#egress{height:183px}
+}

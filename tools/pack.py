@@ -43,6 +43,8 @@ def build(offline):
         bank['tess'] = dict(origin=star['time_origin_btjd'],
                             rows=[[float(r['time_days']),float(r['pdcsap'])]
                                   for r in csv.DictReader(stream)])
+    with (data/'aa-dor.csv').open() as stream:
+        bank['binary'] = [[float(r['btjd']),float(r['flux'])] for r in csv.DictReader(stream)]
     bank['program'] = annotated()
     bank['recorder'] = encode(Path('build/recorder.wasm'))
     bank['nine'] = json.loads(text(data/'windows.json'))
@@ -79,7 +81,7 @@ onmessage=({data})=>{
     payload = json.dumps(bank, separators=(',', ':'), allow_nan=False).replace('<', r'\u003c')
     program = '\n'.join((
         "'use strict';", 'const bank='+payload+';', scripts('app','charts','camera','lens','sky','fits'),
-        reduction, scripts('kepler','hubble','clock','recovery','pulse','tess','challenge','recorder','trace'), 'try{boot();}catch(e){reportError(e);}'
+        reduction, scripts('kepler','hubble','clock','recovery','pulse','tess','challenge','recorder','trace','binary'), 'try{boot();}catch(e){reportError(e);}'
     ))
     if '</script' in program.lower():
         raise ValueError('Unexpected script delimiter')
